@@ -1,0 +1,14 @@
+# Artefatos de execução — nunca versionar
+.venv/
+__pycache__/
+*.py[cod]
+data/
+downloads/
+*.part
+*.ytdl
+
+# SO / editores
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
