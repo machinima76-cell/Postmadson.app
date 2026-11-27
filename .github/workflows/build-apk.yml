@@ -36,9 +36,15 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | sdkmanager --licenses || true
 
+      # As linhas de erro viram annotations (::error::) para o diagnóstico
+      # funcionar via API do GitHub, sem depender do download de logs.
       - name: Build debug APK
         working-directory: mobile-android
-        run: gradle assembleDebug --no-daemon --stacktrace
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace > build.log 2>&1 || { \
+            tail -n 60 build.log | sed -e 's/%/%25/g' -e 's/\r//g' -e 's/^/::error::/'; \
+            exit 1; \
+          }
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

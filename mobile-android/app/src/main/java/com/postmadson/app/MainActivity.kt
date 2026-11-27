@@ -9,6 +9,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.ViewGroup
 import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -135,7 +136,11 @@ class MainActivity : Activity() {
             useWideViewPort = true
         }
         wv.webViewClient = object : WebViewClient() {
-            override fun onReceivedError(view: WebView, error: WebResourceError?) {
+            override fun onReceivedError(
+                view: WebView,
+                request: WebResourceRequest?,
+                error: WebResourceError?
+            ) {
                 Toast.makeText(
                     this@MainActivity,
                     "Não foi possível conectar ao servidor. Confira o IP/porta e se o PC está com o Postmadson rodando.",
