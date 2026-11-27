@@ -47,6 +47,37 @@ Variáveis de ambiente: `PORT=9000` troca a porta · `HEADLESS=1` não abre o na
 3. Selecione os vídeos no grid (clique nos cards ou “Selecionar todos”)
 4. Clique **Baixar N** — acompanhe a fila e abra a pasta no fim
 
+## 📱 APK Android (companion do PC)
+
+Este repositório inclui uma **versão Android** do Postmadson em `mobile-android/` — um app nativo leve (só WebView, zero dependências externas) que abre a **interface do seu Postmadson rodando no PC** pelo celular.
+
+> **Importante, sem enrolação:** o APK **não baixa vídeos sozinho**. O motor (yt-dlp + Python) não roda dentro de um APK. O app Android se conecta ao servidor Postmadson — seja seu PC na **mesma rede Wi-Fi**, seja uma instância sua hospedada — e os downloads ficam na pasta de destino **desse servidor**. Não existe (ainda) um APK que baixa no próprio celular sem servidor.
+
+### Como gerar o APK (GitHub Actions)
+
+O ambiente onde o projeto foi criado não tem Java/Android SDK (e não há acesso a `dl.google.com`), então o APK é compilado nos **runners do GitHub**, que têm tudo pronto:
+
+1. Faça o push (o workflow `.github/workflows/build-apk.yml` dispara em push na branch ou em `main`, ou manualmente em **Actions → build-apk → Run workflow**)
+2. Abra a aba **Actions** do repositório → workflow **build-apk** → mais recente
+3. Baixe o artifact **`postmadson-apk`** (contém `app-debug.apk`)
+4. No celular: permita "instalar de fontes desconhecidas" e abra o `app-debug.apk`
+
+O APK de debug instala normalmente para uso pessoal. Para publicar na Play Store, gere um build de release assinado com sua própria keystore.
+
+### Como gerar no seu PC (alternativa)
+
+1. Instale o [Android Studio](https://developer.android.com/studio) (traz JDK 17, SDK e Gradle)
+2. `File → Open` → pasta `mobile-android/`
+3. `Build → Build Bundle(s) / APK(s) → Build APK(s)`
+4. APK em `mobile-android/app/build/outputs/apk/debug/app-debug.apk`
+
+### Como usar o app
+
+1. No PC: `./run.sh` (o servidor sobe em `0.0.0.0:8765`) e descubra o IP local do PC (`ip addr` / `ipconfig` / `ifconfig` — ex.: `192.168.1.100`)
+2. No celular, abra o Postmadson e informe `http://192.168.1.100:8765` → **Conectar**
+3. Use normalmente — os vídeos são salvos no PC
+4. PC e celular precisam estar na mesma rede; menu ⋮ → **Trocar servidor…** para mudar o endereço
+
 ## Avisos importantes (leia)
 
 - **Use apenas conteúdo próprio ou com autorização do criador.** Baixar vídeos de terceiros sem permissão pode violar os [Termos de Uso do TikTok](https://www.tiktok.com/legal/page/global/terms-of-service/en) e direitos autorais.
@@ -65,6 +96,8 @@ Variáveis de ambiente: `PORT=9000` troca a porta · `HEADLESS=1` não abre o na
 │   ├── js/app.js        # estado, grid, polling de progresso
 │   └── assets/hero-art.jpg
 ├── data/                # config.json + history.json (não versionado)
+├── mobile-android/      # app Android nativo (Kotlin, WebView do servidor)
+├── .github/workflows/   # build-apk.yml — compila o APK nos runners do GitHub
 └── requirements.txt
 ```
 
