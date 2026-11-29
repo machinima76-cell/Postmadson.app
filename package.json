@@ -1,0 +1,15 @@
+{
+  "name": "prumo-financas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Finanças pessoais e metas, offline no Android.",
+  "scripts": {
+    "dev": "python3 scripts/preview.py",
+    "test": "node --test tests/finance.test.cjs",
+    "test:ui": "node tests/ui.cjs",
+    "build:apk": "bash scripts/build-apk.sh"
+  },
+  "devDependencies": {
+    "playwright-core": "1.56.1"
+  }
+}

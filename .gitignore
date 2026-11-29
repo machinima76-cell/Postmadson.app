@@ -1,0 +1,13 @@
+# Artefatos intermediários; o APK solicitado fica em apk/.
+build/
+dist/
+.gradle/
+.idea/
+node_modules/
+__pycache__/
+*.iml
+local.properties
+*.keystore
+*.jks
+*.idsig
+.DS_Store
