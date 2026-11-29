@@ -46,7 +46,7 @@ window.Views = (() => {
   }
   function shell(state, native) {
     document.getElementById('sidebar').innerHTML =
-      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.0.0</span></div></div>`;
+      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.1.0</span></div></div>`;
     document.getElementById('bottom-nav').innerHTML =
       nav(state, true) +
       action(
@@ -67,7 +67,27 @@ window.Views = (() => {
       transactions: 'Organize e consulte os lançamentos do seu mês.',
       goals: 'Transforme seus planos em reservas, passo a passo.',
     };
-    return `<section class="page-heading"><div class="heading-copy"><div class="eyebrow">${isGoals ? 'Planejamento' : 'Painel financeiro'}</div><h1>${names[s.page]}</h1><p>${sub[s.page]}</p></div><div class="heading-actions">${isGoals ? '' : action('month', icon('calendar', 16) + monthText(s.month) + icon('chevron', 13), 'btn', 'aria-label="Selecionar mês: ' + monthText(s.month) + '"')}${action(isGoals ? 'new-goal' : 'new-tx', icon('plus', 17) + (isGoals ? 'Nova meta' : 'Nova transação'), 'btn primary')}</div></section>`;
+    const buttons = isGoals
+      ? action('new-goal', icon('plus', 17) + 'Nova meta', 'btn primary')
+      : [
+          action(
+            'month',
+            icon('calendar', 16) + monthText(s.month) + icon('chevron', 13),
+            'btn period-btn',
+            'aria-label="Selecionar mês: ' + monthText(s.month) + '"',
+          ),
+          action(
+            'new-tx',
+            icon('plus', 16) + 'Novo gasto',
+            'btn manual-expense',
+            'data-value="manual"',
+          ),
+          ...(s.page === 'overview'
+            ? [action('new-goal', icon('flag', 15) + 'Nova meta', 'btn manual-goal')]
+            : []),
+          action('scan-receipt', icon('qr', 17) + 'Ler nota fiscal', 'btn primary fiscal-cta'),
+        ].join('');
+    return `<section class="page-heading ${isGoals ? '' : 'finance-heading'}"><div class="heading-copy"><div class="eyebrow">${isGoals ? 'Planejamento' : 'Painel financeiro'}</div><h1>${names[s.page]}</h1><p>${sub[s.page]}</p></div><div class="heading-actions ${isGoals ? '' : 'fiscal-actions'}">${buttons}</div></section>`;
   }
   function metric(s, type, total, previous) {
     const income = type === 'income',

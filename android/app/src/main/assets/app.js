@@ -114,6 +114,7 @@
   }
   function modal(meta, title, description, body) {
     if (!dialog) returnFocus = document.activeElement;
+    if (dialog?.dispose) dialog.dispose();
     dialog = meta;
     $('modal-root').innerHTML =
       `<div class="overlay"><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title"><div class="sheet-header"><div><div class="eyebrow">Prumo</div><h2 id="sheet-title" tabindex="-1">${title}</h2>${description ? `<p>${description}</p>` : ''}</div>${action('back', icon('close', 18), 'icon-btn', 'aria-label="Fechar"')}</div>${body}</section></div>`;
@@ -124,6 +125,7 @@
   }
   function closeModal(restore = true) {
     if (!dialog) return;
+    if (dialog.dispose) dialog.dispose();
     $('modal-root').textContent = '';
     document.body.classList.remove('modal-open');
     dialog = null;
@@ -246,7 +248,7 @@
         ),
       )
       .join('');
-  function txForm(id = '') {
+  function txForm(id = '', manual = false) {
     const existing = id ? transaction(id) : null;
     if (id && !existing) return;
     const t = existing || {
@@ -256,10 +258,10 @@
       date: today().startsWith(state.month) ? today() : state.month + '-01',
     };
     modal(
-      { kind: 'tx-form', id, type: t.type },
-      id ? 'Editar transação' : 'Nova transação',
+      { kind: 'tx-form', id, type: t.type, fiscal: Boolean(t.receipt) },
+      id ? 'Editar transação' : manual ? 'Novo gasto' : 'Nova transação',
       'Registre uma entrada ou saída de dinheiro.',
-      `<form id="tx-form"><div class="segmented" id="tx-types" role="group" aria-label="Tipo de transação">${typeButtons(t.type)}</div>${field('Descrição', `<input name="title" required maxlength="80" autocomplete="off" value="${esc(t.title)}" placeholder="Ex.: Mercado da semana">`)}${field('Valor (R$)', priceInput('cents', id ? V.amountText(t.cents) : ''))}<div class="fields-two">${field('Categoria', `<select name="category" id="tx-category">${V.catOptions(t.type, t.category)}</select>`)}${field('Data', dateInput('date', t.date))}</div>${formActions('Salvar transação', id, 'delete-tx')}</form>`,
+      `<form id="tx-form">${t.receipt ? '<p class="receipt-info">' + icon('qr', 16) + ' Gasto importado de nota fiscal.</p>' : `<div class="segmented" id="tx-types" role="group" aria-label="Tipo de transação">${typeButtons(t.type)}</div>`}${field('Descrição', `<input name="title" required maxlength="80" autocomplete="off" value="${esc(t.title)}" placeholder="Ex.: Mercado da semana">`)}${field('Valor (R$)', priceInput('cents', id ? V.amountText(t.cents) : ''))}<div class="fields-two">${field('Categoria', `<select name="category" id="tx-category">${V.catOptions(t.type, t.category)}</select>`)}${field('Data', dateInput('date', t.date))}</div>${formActions('Salvar transação', id, 'delete-tx')}</form>`,
     );
   }
   function saveTx(form) {
@@ -281,6 +283,8 @@
         'Informe uma descrição, um valor positivo com até dois decimais e uma data válida.',
       );
     const t = { id: id || uid(), title, type, category, date, cents };
+    // Manter a proteção contra releitura mesmo após corrigir a categoria ou o valor.
+    if (id && transaction(id)?.receipt) t.receipt = transaction(id).receipt;
     if (
       mutate((d) => {
         if (id) d.transactions[d.transactions.findIndex((x) => x.id === id)] = t;
@@ -497,7 +501,18 @@
     };
     reader.readAsText(file, 'UTF-8');
   }
+  const reader = createReceiptFlow({
+    state,
+    native,
+    modal,
+    mutate,
+    uid,
+    render,
+    resetFilters,
+    formError,
+  });
   const actions = {
+    'scan-receipt': reader.open,
     settings,
     back,
     confirm: () => {
@@ -519,11 +534,16 @@
         notify('Não foi possível salvar a preferência.');
       }
     },
-    'new-tx': () => txForm(),
+    'new-tx': (_, v) => txForm('', v === 'manual'),
     'edit-tx': (id) => txForm(id),
     'delete-tx': deleteTx,
     'tx-type': (_, v) => {
-      if (dialog && dialog.kind === 'tx-form' && ['expense', 'income'].includes(v)) {
+      if (
+        dialog &&
+        dialog.kind === 'tx-form' &&
+        !dialog.fiscal &&
+        ['expense', 'income'].includes(v)
+      ) {
         dialog.type = v;
         $('tx-types').innerHTML = typeButtons(v);
         $('tx-category').innerHTML = V.catOptions(v, v === 'income' ? 'salario' : 'alimentacao');

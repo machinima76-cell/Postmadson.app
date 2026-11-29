@@ -1,0 +1,3 @@
+# Preserve the format of the bundled third-party distribution and its license.
+android/app/src/main/assets/vendor/** linguist-vendored whitespace=-blank-at-eof
+*.apk binary

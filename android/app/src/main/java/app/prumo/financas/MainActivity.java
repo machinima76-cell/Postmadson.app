@@ -1,7 +1,12 @@
 package app.prumo.financas;
 
 import android.annotation.SuppressLint;
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import android.util.Base64;
+import android.webkit.PermissionRequest;
+import org.json.JSONObject;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
@@ -31,23 +36,33 @@ import java.util.Set;
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/index.html";
-    private static final int IMPORT = 11, EXPORT = 12;
+    private static final int IMPORT = 11, EXPORT = 12, CAMERA_ACCESS = 13;
     private static final Set<String> ASSETS = new HashSet<>(Arrays.asList(
         "index.html", "style.css", "finance.js", "icons.js", "views.js", "app.js",
-        "prumo.svg", "fonts/manrope-latin-wght-normal.woff2"
+        "prumo.svg", "fonts/manrope-latin-wght-normal.woff2", "vendor/jsQR.js", "fiscal.js",
+        "qr-reader.js", "receipt-flow.js", "portais.json", "examples/cupom-exemplo.png", "examples/nota-exemplo.xml"
     ));
     private WebView view;
     private ValueCallback<Uri[]> pendingInput;
     private byte[] pendingExport;
+    private PermissionRequest pendingCamera;
+    private JSONObject portals = new JSONObject();
+    private FiscalPortal lookup;
+    private int lookupId;
+
+    private boolean localPage() { return view != null && START.equals(view.getUrl()); }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        try { portals = new JSONObject(new String(FiscalPortal.readLimited(getAssets().open("portais.json"), 16384), StandardCharsets.UTF_8)); }
+        catch (Exception ignored) { /* Sem a lista local, nenhuma consulta externa é permitida. */ }
         view = new WebView(this);
         view.setBackgroundColor(Color.rgb(246, 248, 243));
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setMediaPlaybackRequiresUserGesture(false); // prévia muda da própria câmera
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setBlockNetworkLoads(true);
@@ -65,9 +80,9 @@ public final class MainActivity extends Activity {
                     String name = path.substring(1);
                     if (ASSETS.contains(name)) {
                         try {
-                            String mime = name.endsWith(".html") ? "text/html" : name.endsWith(".css") ? "text/css" : name.endsWith(".js") ? "application/javascript" : name.endsWith(".svg") ? "image/svg+xml" : "font/woff2";
+                            String mime = name.endsWith(".html") ? "text/html" : name.endsWith(".css") ? "text/css" : name.endsWith(".js") ? "application/javascript" : name.endsWith(".svg") ? "image/svg+xml" : name.endsWith(".png") ? "image/png" : name.endsWith(".json") ? "application/json" : name.endsWith(".xml") ? "application/xml" : "font/woff2";
                             InputStream stream = getAssets().open(name);
-                            return new WebResourceResponse(mime, name.endsWith(".woff2") ? null : "UTF-8", stream);
+                            return new WebResourceResponse(mime, (name.endsWith(".woff2") || name.endsWith(".png")) ? null : "UTF-8", stream);
                         } catch (IOException ignored) { /* resposta local de erro abaixo */ }
                     }
                 }
@@ -75,18 +90,73 @@ public final class MainActivity extends Activity {
             }
         });
         view.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                if (!localPage() || !("https://" + HOST).equals(request.getOrigin().toString().replaceAll("/$", "")) || !Arrays.asList(request.getResources()).contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)) { request.deny(); return; }
+                if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                    request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE}); return;
+                }
+                if (pendingCamera != null) { request.deny(); return; }
+                pendingCamera = request;
+                requestPermissions(new String[]{Manifest.permission.CAMERA}, CAMERA_ACCESS);
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingCamera == request) pendingCamera = null;
+            }
             @Override public boolean onShowFileChooser(WebView web, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (pendingInput != null) pendingInput.onReceiveValue(null);
                 pendingInput = callback;
                 Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
+                String[] types = params.getAcceptTypes();
+                if (types != null && Arrays.asList(types).contains("image/*"))
+                    intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "application/xml", "text/xml", "application/octet-stream"});
+                // Backups/XML podem vir como octet-stream. Conteúdo e tamanho são validados após a escolha.
                 try { startActivityForResult(intent, IMPORT); }
                 catch (ActivityNotFoundException e) { pendingInput.onReceiveValue(null); pendingInput = null; }
                 return true;
             }
         });
         view.addJavascriptInterface(new ExportBridge(), "PrumoFiles");
+        view.addJavascriptInterface(new FiscalBridge(), "PrumoFiscal");
         setContentView(view);
         view.loadUrl(START);
+    }
+
+    @Override public void onRequestPermissionsResult(int request, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(request, perms, results);
+        if (request != CAMERA_ACCESS || pendingCamera == null) return;
+        PermissionRequest p = pendingCamera; pendingCamera = null;
+        if (localPage() && results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED)
+            p.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});
+        else p.deny();
+    }
+
+    private final class FiscalBridge {
+        @JavascriptInterface public void consultar(int id, String url, String uf) {
+            runOnUiThread(() -> {
+                if (!localPage() || id <= 0 || uf == null || url == null) return;
+                if (lookup != null) lookup.cancel();
+                final FiscalPortal task = new FiscalPortal(portals); lookup = task; lookupId = id;
+                new Thread(() -> {
+                    String response = null;
+                    try { response = task.load(url, uf); }
+                    catch (Exception ignored) { /* Não registrar a URL, chave, CPF nem a resposta. */ }
+                    // Apenas base64 entra na expressão JS; HTML remoto nunca é navegado ou executado.
+                    final String data = response == null ? "null" : "'" + Base64.encodeToString(response.getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP) + "'";
+                    runOnUiThread(() -> {
+                        if (lookup != task || !localPage()) return;
+                        lookup = null;
+                        view.evaluateJavascript("window.prumoFiscalReply && window.prumoFiscalReply(" + id + "," + data + ")", null);
+                    });
+                }, "prumo-consulta-fiscal").start();
+            });
+        }
+        @JavascriptInterface public void cancelar(int id) {
+            runOnUiThread(() -> { if (lookup != null && lookupId == id) { lookup.cancel(); lookup = null; } });
+        }
+    }
+    @Override protected void onStop() {
+        super.onStop();
+        if (localPage()) view.evaluateJavascript("window.prumoPauseReader && window.prumoPauseReader()", null);
     }
 
     /** Apenas o seletor do sistema pode gravar o backup, no destino escolhido pelo usuário. */
@@ -143,8 +213,11 @@ public final class MainActivity extends Activity {
         if (pendingInput != null) pendingInput.onReceiveValue(null);
         pendingInput = null;
         pendingExport = null;
+        if (pendingCamera != null) { pendingCamera.deny(); pendingCamera = null; }
+        if (lookup != null) { lookup.cancel(); lookup = null; }
         if (view != null) {
             view.removeJavascriptInterface("PrumoFiles");
+            view.removeJavascriptInterface("PrumoFiscal");
             if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
             view.destroy();
             view = null;

@@ -1,15 +1,16 @@
 {
   "name": "prumo-financas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "Finanças pessoais e metas, offline no Android.",
+  "description": "Finanças pessoais, metas e leitura de notas fiscais no Android.",
   "scripts": {
     "dev": "python3 scripts/preview.py",
-    "test": "node --test tests/finance.test.cjs",
-    "test:ui": "node tests/ui.cjs",
+    "test": "node --test tests/*.test.cjs",
+    "test:ui": "node tests/ui.cjs && node tests/fiscal-ui.cjs",
     "build:apk": "bash scripts/build-apk.sh"
   },
   "devDependencies": {
-    "playwright-core": "1.56.1"
+    "playwright-core": "1.56.1",
+    "qrcode-generator": "1.4.4"
   }
 }

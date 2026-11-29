@@ -1,6 +1,8 @@
 /* Ícones lineares e marca vetorial do Prumo. */
 window.Art = (() => {
   const paths = {
+    qr: '<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M14 14h3v4h4m-8 3h3m5-9v2M3 12h3m6-9v2m-1 6h3"/>',
+    camera: '<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.5"/>',
     overview:
       '<rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/>',
     swap: '<path d="M5 7h14m-4-4 4 4-4 4M19 17H5m4 4-4-4 4-4"/>',

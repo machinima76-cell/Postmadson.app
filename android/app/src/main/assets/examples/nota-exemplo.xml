@@ -1,0 +1,3 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Exemplo sintético, não é documento fiscal; nenhum dado real. -->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe"><infNFe Id="NFe42261100000000000000650010000000011000000019"><ide><mod>65</mod><dhEmi>2026-11-22T10:30:00-03:00</dhEmi><tpAmb>1</tpAmb></ide><emit><xNome>Mercado Horizonte · Exemplo</xNome></emit><det nItem="1"><prod><xProd>Arroz integral</xProd></prod></det><det nItem="2"><prod><xProd>Feijão preto</xProd></prod></det><total><ICMSTot><vNF>48.90</vNF></ICMSTot></total></infNFe></NFe>

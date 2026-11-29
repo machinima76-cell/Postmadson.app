@@ -18,7 +18,7 @@ trap 'rm -rf -- "$WORK"' EXIT
 mkdir -p "$WORK/classes" "$WORK/dex" "$ROOT/apk"
 "$TOOLS/aapt2" compile --dir "$SRC/res" -o "$WORK/resources.zip"
 "$TOOLS/aapt2" link -I "$PLATFORM" --manifest "$SRC/AndroidManifest.xml" -A "$SRC/assets" "$WORK/resources.zip" -o "$WORK/base.apk"
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$WORK/classes" "$SRC/java/app/prumo/financas/MainActivity.java"
+javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$PLATFORM:$TOOLS/core-lambda-stubs.jar" -d "$WORK/classes" "$SRC"/java/app/prumo/financas/*.java
 jar cf "$WORK/classes.jar" -C "$WORK/classes" .
 "$TOOLS/d8" --release --min-api 26 --lib "$PLATFORM" --output "$WORK/dex" "$WORK/classes.jar"
 (cd "$WORK/dex" && zip -q "$WORK/base.apk" classes.dex)

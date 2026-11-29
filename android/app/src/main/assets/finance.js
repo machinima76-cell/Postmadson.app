@@ -114,6 +114,23 @@
       )
     )
       return false;
+    // Campo opcional: registros e backups da versão 1.0 continuam válidos.
+    const receiptIds = new Set();
+    for (const t of d.transactions) {
+      if (t.receipt === undefined) continue;
+      const r = t.receipt;
+      if (
+        !r ||
+        t.type !== 'expense' ||
+        typeof r.id !== 'string' ||
+        typeof r.issuer !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(r.id) ||
+        !/^[a-f0-9]{64}$/.test(r.issuer) ||
+        receiptIds.has(r.id)
+      )
+        return false;
+      receiptIds.add(r.id);
+    }
     let count = d.transactions.length + d.goals.length;
     return (
       d.goals.every((g) => {
