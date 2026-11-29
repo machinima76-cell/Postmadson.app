@@ -9,7 +9,7 @@ import android.webkit.PermissionRequest;
 import org.json.JSONObject;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.Color;
+import android.util.TypedValue;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.ViewGroup;
@@ -58,7 +58,10 @@ public final class MainActivity extends Activity {
         try { portals = new JSONObject(new String(FiscalPortal.readLimited(getAssets().open("portais.json"), 16384), StandardCharsets.UTF_8)); }
         catch (Exception ignored) { /* Sem a lista local, nenhuma consulta externa é permitida. */ }
         view = new WebView(this);
-        view.setBackgroundColor(Color.rgb(246, 248, 243));
+        // Mesma base da janela durante a carga dos assets, inclusive com o sistema em modo claro.
+        TypedValue background = new TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.colorBackground, background, true))
+            view.setBackgroundColor(background.data);
         WebSettings settings = view.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);

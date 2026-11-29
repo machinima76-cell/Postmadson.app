@@ -2,7 +2,9 @@
 
 App Android em português para controlar gastos e metas, sem conta ou conexão bancária. Os lançamentos manuais e a leitura do QR funcionam no aparelho. A internet é usada apenas na **consulta opcional ao portal fiscal** para completar os dados de uma nota.
 
-**[Baixar o APK — Prumo 1.2.0](apk/Prumo.apk)** · [Checksum SHA-256](apk/Prumo.apk.sha256)
+**[Baixar o APK — Prumo 1.3.0](apk/Prumo.apk)** · [Checksum SHA-256](apk/Prumo.apk.sha256)
+
+A versão **1.3** usa a regra visual **60/30/10**: superfícies escuras, azul elétrico nos títulos, ícones e gráficos, e verde-limão fluorescente nos botões de ação. Por exemplo, **Ler nota fiscal** e **Salvar** têm preenchimento lima; **Novo gasto** e **Nova meta** na visão geral usam o mesmo acento em contorno. Filtros e navegação ficam em azul e as exclusões continuam identificadas separadamente. O tema é o mesmo na prévia e no APK, sem alterar os dados ou o formato de backup.
 
 ## Instalar e começar
 
@@ -105,7 +107,7 @@ npm ci
 CHROMIUM_PATH=/caminho/para/chromium npm run test:ui
 ```
 
-Os testes de interface exercitam criação/edição/exclusão, persistência após recarga, filtros, aportes, backup/restauração e download do APK. A suíte de recorrência confere conversão de avulso, ajuste mensal ou futuro, meses pulados, encerramento e os valores do gráfico após cada mudança. A suíte também abre os assets extraídos do APK em sua origem virtual, sem recursos externos. A suíte fiscal usa vídeo de câmera virtual com um QR codificado, foto, XML e respostas **simuladas** de um portal para exercitar classificação automática, revisão, duplicatas e cancelamento. Não são consultados documentos reais nos testes. Estes testes de navegador não substituem a instalação em um aparelho físico nem garantem disponibilidade dos portais estaduais.
+Os testes de interface exercitam criação/edição/exclusão, persistência após recarga, filtros, aportes, backup/restauração e download do APK. A suíte de recorrência confere conversão de avulso, ajuste mensal ou futuro, meses pulados, encerramento e os valores do gráfico após cada mudança. A suíte também abre os assets extraídos do APK em sua origem virtual, sem recursos externos, e verifica as cores renderizadas, o contraste de textos e botões e a correspondência entre gráficos e legendas. A suíte fiscal usa vídeo de câmera virtual com um QR codificado, foto, XML e respostas **simuladas** de um portal para exercitar classificação automática, revisão, duplicatas e cancelamento. Não são consultados documentos reais nos testes. Estes testes de navegador não substituem a instalação em um aparelho físico nem garantem disponibilidade dos portais estaduais.
 
 ### Componentes locais
 

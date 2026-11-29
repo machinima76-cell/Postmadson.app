@@ -30,8 +30,7 @@ window.Views = (() => {
       .replace(/\./g, '');
   const amountText = (cents) => (cents / 100).toFixed(2).replace('.', ',');
   const pct = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
-  const box = (symbol, tone = '#476a4d', tint = '#edf4e6', size = 18) =>
-    `<span class="icon-box" style="--tone:${tone};--tint:${tint}">${icon(symbol, size)}</span>`;
+  const box = (symbol, size = 18) => `<span class="icon-box">${icon(symbol, size)}</span>`;
   const action = (act, body, cls = 'btn', extra = '') =>
     `<button type="button" class="${cls}" data-action="${act}" ${extra}>${body}</button>`;
   const brand = () =>
@@ -46,7 +45,7 @@ window.Views = (() => {
   }
   function shell(state, native) {
     document.getElementById('sidebar').innerHTML =
-      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.2.0</span></div></div>`;
+      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.3.0</span></div></div>`;
     document.getElementById('bottom-nav').innerHTML =
       nav(state, true) +
       action(
@@ -59,7 +58,7 @@ window.Views = (() => {
       `<div class="top-mobile">${brand()}</div><div class="breadcrumbs">${icon('layers', 16)}<span>Meu espaço</span>${icon('right', 11)}<strong>${names[state.page]}</strong></div><div class="top-actions"><span class="status">Armazenamento local</span>${action('settings', icon(state.mode === 'demo' ? 'layers' : 'lock', 14) + (state.mode === 'demo' ? 'Demonstração' : 'Espaço pessoal') + icon('chevron', 13), 'mode-btn', 'aria-label="Escolher espaço e preferências"')}</div>`;
   }
   const emptyState = (symbol, title, desc, act = '', label = '', compact = false) =>
-    `<div class="empty ${compact ? 'compact' : ''}">${box(symbol)}<strong>${title}</strong><p>${desc}</p>${act ? action(act, label + icon('arrow', 14), 'text-link') : ''}</div>`;
+    `<div class="empty ${compact ? 'compact' : ''}">${box(symbol)}<strong>${title}</strong><p>${desc}</p>${act ? action(act, label + icon('arrow', 14), act.startsWith('new-') ? 'text-link action-link' : 'text-link') : ''}</div>`;
   function heading(s) {
     const isGoals = s.page === 'goals';
     const sub = {
@@ -79,11 +78,11 @@ window.Views = (() => {
           action(
             'new-tx',
             icon('plus', 16) + 'Novo gasto',
-            'btn manual-expense',
+            'btn action-outline manual-expense',
             'data-value="manual"',
           ),
           ...(s.page === 'overview'
-            ? [action('new-goal', icon('flag', 15) + 'Nova meta', 'btn manual-goal')]
+            ? [action('new-goal', icon('flag', 15) + 'Nova meta', 'btn action-outline manual-goal')]
             : []),
           action('scan-receipt', icon('qr', 17) + 'Ler nota fiscal', 'btn primary fiscal-cta'),
         ].join('');
@@ -99,12 +98,12 @@ window.Views = (() => {
         bad = income ? delta < 0 : delta > 0;
       note = `<span class="delta${bad ? ' downside' : ''}">${delta > 0 ? '+' : ''}${pct(delta)}</span> vs. mês anterior`;
     }
-    return `<article class="metric"><div class="label">${box(income ? 'incoming' : 'outgoing', income ? '#447452' : '#a3714a', income ? '#eaf4e5' : '#fbefdf', 17)}${label}</div><strong class="amount">${F.money(total)}</strong><div class="metric-note">${note}</div></article>`;
+    return `<article class="metric"><div class="label">${box(income ? 'incoming' : 'outgoing', 17)}${label}</div><strong class="amount">${F.money(total)}</strong><div class="metric-note">${note}</div></article>`;
   }
   function metrics(s) {
     const now = F.totals(s.data, s.month),
       prev = F.totals(s.data, F.offsetMonth(s.month, -1));
-    return `<section class="metric-grid" aria-label="Resumo do mês"><article class="metric balance">${relief()}<div class="label">${box('wallet', '#dcead0', '#ffffff13', 17)}Saldo do mês</div>${action('hide-balance', icon(s.hidden ? 'eyeoff' : 'eye', 15), 'icon-btn eye', `aria-label="${s.hidden ? 'Mostrar' : 'Ocultar'} saldo do mês"`)}<strong class="amount">${s.hidden ? '••••••' : F.money(now.balance)}</strong><div class="metric-note">Receitas menos despesas</div></article>${metric(s, 'income', now.income, prev.income)}${metric(s, 'expense', now.expense, prev.expense)}</section>`;
+    return `<section class="metric-grid" aria-label="Resumo do mês"><article class="metric balance">${relief()}<div class="label">${box('wallet', 17)}Saldo do mês</div>${action('hide-balance', icon(s.hidden ? 'eyeoff' : 'eye', 15), 'icon-btn eye', `aria-label="${s.hidden ? 'Mostrar' : 'Ocultar'} saldo do mês"`)}<strong class="amount">${s.hidden ? '••••••' : F.money(now.balance)}</strong><div class="metric-note">Receitas menos despesas</div></article>${metric(s, 'income', now.income, prev.income)}${metric(s, 'expense', now.expense, prev.expense)}</section>`;
   }
   const signedMoney = (cents) =>
     (cents > 0 ? '+ ' : cents < 0 ? '− ' : '') + F.money(Math.abs(cents));
@@ -173,7 +172,7 @@ window.Views = (() => {
         Math.pow(10, Math.floor(Math.log10(Math.max(1, max / 3)))),
     );
     const head = `<div class="panel-head"><div><h2>Fluxo de caixa</h2><p class="panel-desc">Evolução das receitas e despesas.</p></div><label class="range-select">${s.range} meses ${icon('chevron', 12)}<select aria-label="Período do fluxo de caixa" id="chart-range"><option value="3" ${s.range === 3 ? 'selected' : ''}>3 meses</option><option value="6" ${s.range === 6 ? 'selected' : ''}>6 meses</option></select></label></div>`;
-    const chart = `<div class="legend"><span><i class="key" style="--key:#3b7052"></i>Receitas</span><span><i class="key" style="--key:#bcda91"></i>Despesas</span></div><div class="chart-area"><div class="axis">${[3, 2, 1, 0].map((n) => `<span>${axisValue(Math.round((top * n) / 3))}</span>`).join('')}</div><div class="plot"><div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${points
+    const chart = `<div class="legend"><span><i class="key income"></i>Receitas</span><span><i class="key expense"></i>Despesas</span></div><div class="chart-area"><div class="axis">${[3, 2, 1, 0].map((n) => `<span>${axisValue(Math.round((top * n) / 3))}</span>`).join('')}</div><div class="plot"><div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${points
       .map((p) => {
         const tip = `${monthText(p.month)} · Receitas: ${F.money(p.income)} · Despesas: ${F.money(p.expense)}`;
         return `<button class="bar-col ${p.month === s.month ? 'current' : ''}" data-action="chart-month" data-value="${p.month}" ${F.monthOK(p.month) ? '' : 'disabled'} data-tip="${tip}" title="${tip}" aria-label="Ver ${tip}"><span class="bars"><i class="bar" style="height:${(p.income / top) * 100}%"></i><i class="bar expense" style="height:${(p.expense / top) * 100}%"></i></span><span class="bar-label">${monthName(p.month, true)}</span></button>`;
@@ -191,12 +190,12 @@ window.Views = (() => {
       .map((c) => {
         const p = (c.cents / total) * 100,
           gap = list.length > 1 ? Math.min(1.3, p * 0.15) : 0;
-        const circle = `<circle cx="50" cy="50" r="40" pathLength="100" fill="none" stroke="${F.categories[c.id].color}" stroke-width="13" stroke-dasharray="${p - gap} ${100 - p + gap}" stroke-dashoffset="${-start}"/>`;
+        const circle = `<circle cx="50" cy="50" r="40" pathLength="100" fill="none" stroke="var(--cat-${c.id})" stroke-width="13" stroke-dasharray="${p - gap} ${100 - p + gap}" stroke-dashoffset="${-start}"/>`;
         start += p;
         return circle;
       })
       .join('');
-    const body = `<div class="category-body"><div class="donut" aria-hidden="true"><svg viewBox="0 0 100 100">${arcs}</svg><div class="donut-center"><strong>${list.length}</strong><span>${list.length === 1 ? 'categoria' : 'categorias'}</span></div></div><div class="cat-legend">${list.map((c) => `<div class="cat-row" title="${F.money(c.cents)}"><span class="category-key"><i class="key round" style="--key:${F.categories[c.id].color}"></i>${F.categories[c.id].name}</span><b>${pct((c.cents / total) * 100)}</b></div>`).join('')}</div></div><div class="category-foot"><span>Total de despesas</span><strong class="num">${F.money(total)}</strong></div>`;
+    const body = `<div class="category-body"><div class="donut" aria-hidden="true"><svg viewBox="0 0 100 100">${arcs}</svg><div class="donut-center"><strong>${list.length}</strong><span>${list.length === 1 ? 'categoria' : 'categorias'}</span></div></div><div class="cat-legend">${list.map((c) => `<div class="cat-row" title="${F.money(c.cents)}"><span class="category-key"><i class="key round" style="--key:var(--cat-${c.id})"></i>${F.categories[c.id].name}</span><b>${pct((c.cents / total) * 100)}</b></div>`).join('')}</div></div><div class="category-foot"><span>Total de despesas</span><strong class="num">${F.money(total)}</strong></div>`;
     return `<article class="panel"><div class="panel-head"><div><h2>Gastos por categoria</h2><p class="panel-desc">Para onde seu dinheiro foi neste mês.</p></div></div>${total ? body : emptyState('shapes', 'Nenhuma despesa no mês', 'Suas categorias aparecerão conforme você registrar gastos.', 'new-tx', 'Adicionar despesa')}</article>`;
   }
   const sortedTx = (s) =>
@@ -207,7 +206,7 @@ window.Views = (() => {
     const cat = F.categories[t.category],
       income = t.type === 'income';
     const skipped = t.fixedId && t.skipped;
-    const badge = box(cat.icon, '#52694b', cat.tint, 17),
+    const badge = box(cat.icon, 17),
       value = skipped
         ? '<span class="row-amount skipped-value">Não lançado</span>'
         : `<span class="row-amount ${income ? 'positive' : ''}">${income ? '+' : '−'} ${F.money(t.cents)}</span>`;
@@ -224,16 +223,15 @@ window.Views = (() => {
     const tx = sortedTx(s).slice(0, 4);
     return `<article class="panel recent-card"><div class="panel-head"><div><h2>Transações recentes</h2><p class="panel-desc">Últimos lançamentos do período.</p></div>${action('all-tx', 'Ver todas ' + icon('arrow', 13), 'text-link')}</div>${tx.length ? `<div class="recent-list">${tx.map((t) => txRow(t)).join('')}</div>` : emptyState('receipt', 'Sem lançamentos por aqui', 'Adicione sua primeira receita ou despesa.', 'new-tx', 'Nova transação', true)}</article>`;
   }
-  const track = (g, color) =>
-    `<div class="track" role="progressbar" aria-label="${esc(g.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${F.progress(g)}"><span style="width:${F.progress(g)}%;--tone:${color}"></span></div>`;
+  const track = (g) =>
+    `<div class="track" role="progressbar" aria-label="${esc(g.name)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${F.progress(g)}"><span style="width:${F.progress(g)}%"></span></div>`;
   function goalPreview(s) {
     const goals = s.data.goals.slice(0, 2);
     return `<article class="panel preview-goals"><div class="panel-head"><div><h2>Minhas metas</h2><p class="panel-desc">Seus objetivos em andamento.</p></div>${action('all-goals', 'Ver metas ' + icon('arrow', 13), 'text-link')}</div>${
       goals.length
         ? `<div class="goal-preview-list">${goals
             .map((g) => {
-              const t = F.themes[g.icon];
-              return `<button class="goal-mini" data-action="goal-detail" data-id="${g.id}"><span class="goal-mini-head">${box(g.icon, t.color, t.tint, 16)}<strong>${esc(g.name)}</strong><span class="percent">${F.progress(g)}%</span></span>${track(g, t.color)}<span class="mini-amounts"><strong>${F.money(F.saved(g))}</strong><span>de ${F.money(g.target)}</span></span></button>`;
+              return `<button class="goal-mini" data-action="goal-detail" data-id="${g.id}"><span class="goal-mini-head">${box(g.icon, 16)}<strong>${esc(g.name)}</strong><span class="percent">${F.progress(g)}%</span></span>${track(g)}<span class="mini-amounts"><strong>${F.money(F.saved(g))}</strong><span>de ${F.money(g.target)}</span></span></button>`;
             })
             .join('')}</div>`
         : emptyState(
@@ -306,7 +304,7 @@ window.Views = (() => {
     const note = all.length
       ? `${count} no total de ${monthName(s.month).toLowerCase()}.${skipped ? ` ${skipped} ${skipped === 1 ? 'pulado' : 'pulados'}.` : ''}`
       : 'Cadastre uma vez para repetir nos próximos meses.';
-    return `<section class="fixed-summary" aria-label="Gastos fixos do mês"><div class="fixed-summary-heading">${box('repeat', '#476745', '#dcecc8', 20)}<div><h2>Gastos fixos</h2><p>${note}</p></div></div><strong class="fixed-summary-amount">${F.money(total)}</strong><div class="fixed-summary-tools">${all.length || s.type === 'fixed' ? action(s.type === 'fixed' ? 'clear-filters' : 'show-fixed', s.type === 'fixed' ? 'Ver todos' : 'Ver fixos', 'text-link') : ''}${action('new-fixed', icon('plus', 14) + 'Novo fixo', 'btn small')}</div></section>`;
+    return `<section class="fixed-summary" aria-label="Gastos fixos do mês"><div class="fixed-summary-heading">${box('repeat', 20)}<div><h2>Gastos fixos</h2><p>${note}</p></div></div><strong class="fixed-summary-amount">${F.money(total)}</strong><div class="fixed-summary-tools">${all.length || s.type === 'fixed' ? action(s.type === 'fixed' ? 'clear-filters' : 'show-fixed', s.type === 'fixed' ? 'Ver todos' : 'Ver fixos', 'text-link') : ''}${action('new-fixed', icon('plus', 14) + 'Novo fixo', 'btn small action-outline')}</div></section>`;
   }
   function transactions(s) {
     const t = F.totals(s.data, s.month);
@@ -334,9 +332,8 @@ window.Views = (() => {
   }
   const goalDate = (g) => (g.deadline ? `Até ${dateText(g.deadline, true)}` : 'Sem prazo definido');
   function goalCard(g) {
-    const t = F.themes[g.icon],
-      p = F.progress(g);
-    return `<article class="panel goal-card"><div class="card-top">${box(g.icon, t.color, t.tint, 20)}<span class="${p === 100 ? 'goal-finish' : 'percent'}">${p === 100 ? 'Meta alcançada' : p + '% concluído'}</span></div><h3>${esc(g.name)}</h3><p class="goal-date">${icon('calendar', 13)}${goalDate(g)}</p><div class="goal-values"><strong>${F.money(F.saved(g))}</strong><span>de ${F.money(g.target)}</span></div>${track(g, t.color)}<div class="goal-actions">${action('deposit', icon('plus', 14) + ' Guardar valor', 'btn small soft', `data-id="${g.id}"`)}${action('goal-detail', 'Detalhes ' + icon('right', 13), 'text-link', `data-id="${g.id}"`)}</div></article>`;
+    const p = F.progress(g);
+    return `<article class="panel goal-card"><div class="card-top">${box(g.icon, 20)}<span class="${p === 100 ? 'goal-finish' : 'percent'}">${p === 100 ? 'Meta alcançada' : p + '% concluído'}</span></div><h3>${esc(g.name)}</h3><p class="goal-date">${icon('calendar', 13)}${goalDate(g)}</p><div class="goal-values"><strong>${F.money(F.saved(g))}</strong><span>de ${F.money(g.target)}</span></div>${track(g)}<div class="goal-actions">${action('deposit', icon('plus', 14) + ' Guardar valor', 'btn small action-outline', `data-id="${g.id}"`)}${action('goal-detail', 'Detalhes ' + icon('right', 13), 'text-link', `data-id="${g.id}"`)}</div></article>`;
   }
   function goals(s) {
     const gs = s.data.goals,

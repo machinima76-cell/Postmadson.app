@@ -63,8 +63,7 @@ window.Art = (() => {
   function icon(name, size = 20) {
     return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.spark}</svg>`;
   }
-  const mark =
-    '<svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#cee99b"/><path d="m8.5 27.5 8.2-15h5.2l-8.2 15zm9.1 0 8.2-15h5.7l-8.2 15z" fill="#203e30"/><path d="m13.7 27.5 5.5-10 1.5 5.7-2.4 4.3z" fill="#7fa751"/></svg>';
+  const mark = '<img class="brand-mark" src="prumo.svg" width="40" height="40" alt="">';
   // Curvas de nível: uma gravura vetorial para o cartão de saldo.
   function relief() {
     let lines = '';
@@ -73,7 +72,7 @@ window.Art = (() => {
         dy = i * 2.1;
       lines += `<path d="M${-16 + dx} ${233 + dy} C${12 + dx} ${155 + dy} ${104 + dx} ${188 - dy} ${110 + dx} ${119 - dy} S${145 + dx} ${50 - dy} ${240 + dx} ${8 - dy}"/>`;
     }
-    return `<svg class="relief" viewBox="0 0 300 210" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="#b6dc8b" stroke-width=".85" aria-hidden="true">${lines}</svg>`;
+    return `<svg class="relief" viewBox="0 0 300 210" preserveAspectRatio="xMaxYMid slice" fill="none" stroke="currentColor" stroke-width=".85" aria-hidden="true">${lines}</svg>`;
   }
   return { icon, mark, relief };
 })();

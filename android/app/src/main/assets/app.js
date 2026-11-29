@@ -178,7 +178,7 @@
       { kind: 'settings' },
       'Preferências',
       'Escolha o espaço e cuide dos seus dados.',
-      `<section class="settings-section"><h3>Espaço de trabalho</h3><div class="setting-options">${options.map(([m, i, n, desc]) => action('mode', box(i) + `<span class="row-copy"><strong>${n}</strong><small>${desc}</small></span>` + (state.mode === m ? icon('check', 17) : ''), 'space-option ' + (state.mode === m ? 'active' : ''), `data-value="${m}" aria-pressed="${state.mode === m}"`)).join('')}</div></section><section class="settings-section"><h3>Cópia de segurança</h3><p>Exporte os dados do espaço atual antes de desinstalar o app ou limpar o armazenamento. O arquivo JSON contém seus registros em texto legível; guarde-o em local seguro.</p><div class="settings-actions">${action('export', icon('download', 15) + 'Exportar JSON', 'btn')}${action('import', icon('upload', 15) + 'Restaurar cópia', 'btn')}<input hidden id="backup-file" type="file" accept="application/json,.json"></div></section>${!native ? `<section class="settings-section"><h3>Aplicativo Android</h3><p>O APK começa com um espaço pessoal vazio. Os dados da prévia não são sincronizados.</p><div class="settings-actions"><a class="btn soft" href="/apk/Prumo.apk" download="Prumo.apk">${icon('phone', 15)}Baixar APK</a></div></section>` : ''}${errorSlot()}`,
+      `<section class="settings-section"><h3>Espaço de trabalho</h3><div class="setting-options">${options.map(([m, i, n, desc]) => action('mode', box(i) + `<span class="row-copy"><strong>${n}</strong><small>${desc}</small></span>` + (state.mode === m ? icon('check', 17) : ''), 'space-option ' + (state.mode === m ? 'active' : ''), `data-value="${m}" aria-pressed="${state.mode === m}"`)).join('')}</div></section><section class="settings-section"><h3>Cópia de segurança</h3><p>Exporte os dados do espaço atual antes de desinstalar o app ou limpar o armazenamento. O arquivo JSON contém seus registros em texto legível; guarde-o em local seguro.</p><div class="settings-actions">${action('export', icon('download', 15) + 'Exportar JSON', 'btn')}${action('import', icon('upload', 15) + 'Restaurar cópia', 'btn')}<input hidden id="backup-file" type="file" accept="application/json,.json"></div></section>${!native ? `<section class="settings-section"><h3>Aplicativo Android</h3><p>O APK começa com um espaço pessoal vazio. Os dados da prévia não são sincronizados.</p><div class="settings-actions"><a class="btn action-outline" href="/apk/Prumo.apk" download="Prumo.apk">${icon('phone', 15)}Baixar APK</a></div></section>` : ''}${errorSlot()}`,
     );
   }
   function setMode(mode) {
@@ -337,7 +337,7 @@
       { kind: 'fixed-form', id, month },
       'Ajustar gasto fixo',
       `${V.monthText(month)} · ${F.categories[t.category].name}`,
-      `<form id="fixed-form"><div class="fixed-editor-intro">${box('repeat', '#42673e', '#dfedce')}<div><strong>${esc(t.title)}</strong><small>${scheduleNote}</small></div></div><p class="fixed-context">${note} Padrão do período: <b>${F.money(t.standardCents)}</b>.</p>${field('Valor (R$)', priceInput('cents', value))}<fieldset class="fixed-scope"><legend>Aplicar alteração</legend><label><input type="radio" name="scope" value="month" ${forward ? '' : 'checked'}><span><strong>Somente este mês</strong><small>Não muda o valor dos outros meses.</small></span></label><label><input type="radio" name="scope" value="forward" ${forward ? 'checked' : ''}><span><strong>A partir deste mês</strong><small>Altera o padrão daqui em diante, preservando reajustes e exceções já marcados para outros meses.</small></span></label></fieldset>${errorSlot()}<div class="form-actions">${action('remove-fixed', forward ? 'Encerrar repetição' : 'Pular mês', 'btn danger-quiet left-action', `id="remove-fixed" ${t.skipped && !forward ? 'disabled' : ''}`)}${action('back', 'Cancelar', 'btn')}<button type="submit" class="btn primary">${t.skipped ? 'Reativar gasto' : 'Salvar valor'}</button></div></form>`,
+      `<form id="fixed-form"><div class="fixed-editor-intro">${box('repeat')}<div><strong>${esc(t.title)}</strong><small>${scheduleNote}</small></div></div><p class="fixed-context">${note} Padrão do período: <b>${F.money(t.standardCents)}</b>.</p>${field('Valor (R$)', priceInput('cents', value))}<fieldset class="fixed-scope"><legend>Aplicar alteração</legend><label><input type="radio" name="scope" value="month" ${forward ? '' : 'checked'}><span><strong>Somente este mês</strong><small>Não muda o valor dos outros meses.</small></span></label><label><input type="radio" name="scope" value="forward" ${forward ? 'checked' : ''}><span><strong>A partir deste mês</strong><small>Altera o padrão daqui em diante, preservando reajustes e exceções já marcados para outros meses.</small></span></label></fieldset>${errorSlot()}<div class="form-actions">${action('remove-fixed', forward ? 'Encerrar repetição' : 'Pular mês', 'btn danger-quiet left-action', `id="remove-fixed" ${t.skipped && !forward ? 'disabled' : ''}`)}${action('back', 'Cancelar', 'btn')}<button type="submit" class="btn primary">${t.skipped ? 'Reativar gasto' : 'Salvar valor'}</button></div></form>`,
     );
   }
   function applyFixed(id, month, cents, scope) {
@@ -413,7 +413,7 @@
     const icons = Object.entries(F.themes)
       .map(
         ([i, t]) =>
-          `<label title="${t.name}"><input type="radio" name="icon" value="${i}" aria-label="${t.name}" ${g.icon === i ? 'checked' : ''}>${box(i, t.color, t.tint, 17)}</label>`,
+          `<label title="${t.name}"><input type="radio" name="icon" value="${i}" aria-label="${t.name}" ${g.icon === i ? 'checked' : ''}>${box(i, 17)}</label>`,
       )
       .join('');
     modal(
@@ -459,8 +459,7 @@
   function goalDetail(id) {
     const g = goal(id);
     if (!g) return;
-    const theme = F.themes[g.icon],
-      saved = F.saved(g);
+    const saved = F.saved(g);
     const deposits = g.deposits
       .slice()
       .reverse()
@@ -474,7 +473,7 @@
       { kind: 'goal-detail', id },
       esc(g.name),
       V.goalDate(g),
-      `<div class="detail-summary"><div class="card-top">${box(g.icon, theme.color, theme.tint)}<span class="percent">${F.progress(g)}%</span></div><div class="goal-values"><strong>${F.money(saved)}</strong><span>de ${F.money(g.target)}</span></div>${V.track(g, theme.color)}<p>${saved >= g.target ? 'Meta alcançada. Seu objetivo saiu do papel!' : 'Faltam ' + F.money(g.target - saved) + ' para chegar lá.'}</p></div>${action('deposit', icon('plus', 16) + 'Guardar valor', 'btn primary', `data-id="${id}"`)}<div class="deposit-head"><h3>Histórico de aportes</h3><span class="panel-tag">${g.deposits.length}</span></div><div class="deposit-list">${deposits || '<p class="info-line">Nenhum valor guardado ainda.</p>'}</div><div class="form-actions">${action('edit-goal', icon('edit', 15) + 'Editar meta', 'btn', `data-id="${id}"`)}${action('back', 'Fechar', 'btn soft')}</div>`,
+      `<div class="detail-summary"><div class="card-top">${box(g.icon)}<span class="percent">${F.progress(g)}%</span></div><div class="goal-values"><strong>${F.money(saved)}</strong><span>de ${F.money(g.target)}</span></div>${V.track(g)}<p>${saved >= g.target ? 'Meta alcançada. Seu objetivo saiu do papel!' : 'Faltam ' + F.money(g.target - saved) + ' para chegar lá.'}</p></div>${action('deposit', icon('plus', 16) + 'Guardar valor', 'btn primary', `data-id="${id}"`)}<div class="deposit-head"><h3>Histórico de aportes</h3><span class="panel-tag">${g.deposits.length}</span></div><div class="deposit-list">${deposits || '<p class="info-line">Nenhum valor guardado ainda.</p>'}</div><div class="form-actions">${action('edit-goal', icon('edit', 15) + 'Editar meta', 'btn', `data-id="${id}"`)}${action('back', 'Fechar', 'btn soft')}</div>`,
     );
   }
   function depositForm(id) {

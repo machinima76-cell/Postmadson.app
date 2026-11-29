@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <group android:scaleX="1.9" android:scaleY="1.9" android:translateX="16" android:translateY="16">
-        <path android:fillColor="#203E30" android:pathData="M8.5,27.5l8.2,-15h5.2l-8.2,15zM17.6,27.5l8.2,-15h5.7l-8.2,15z" />
-        <path android:fillColor="#7FA751" android:pathData="M13.7,27.5l5.5,-10 1.5,5.7 -2.4,4.3z" />
+        <path android:fillColor="@color/prumo_background" android:pathData="M8.5,27.5l8.2,-15h5.2l-8.2,15zM17.6,27.5l8.2,-15h5.7l-8.2,15z" />
+        <path android:fillColor="@color/brand_highlight" android:pathData="M13.7,27.5l5.5,-10 1.5,5.7 -2.4,4.3z" />
     </group>
 </vector>

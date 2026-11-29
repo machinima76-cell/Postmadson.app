@@ -6,60 +6,24 @@
 })(typeof window === 'undefined' ? globalThis : window, function () {
   'use strict';
   const categories = {
-    moradia: { name: 'Moradia', type: 'expense', icon: 'home', color: '#39765a', tint: '#e5f0e7' },
-    alimentacao: {
-      name: 'Alimentação',
-      type: 'expense',
-      icon: 'basket',
-      color: '#b5d87b',
-      tint: '#eff6df',
-    },
-    transporte: {
-      name: 'Transporte',
-      type: 'expense',
-      icon: 'car',
-      color: '#e4b478',
-      tint: '#fbefdd',
-    },
-    lazer: { name: 'Lazer', type: 'expense', icon: 'ticket', color: '#99bdcd', tint: '#e8f2f6' },
-    saude: { name: 'Saúde', type: 'expense', icon: 'heart', color: '#cbabae', tint: '#f5e9eb' },
-    educacao: {
-      name: 'Educação',
-      type: 'expense',
-      icon: 'book',
-      color: '#a49dc7',
-      tint: '#eeeaf7',
-    },
-    outros: { name: 'Outros', type: 'expense', icon: 'shapes', color: '#9aa79c', tint: '#eef1ed' },
-    salario: {
-      name: 'Salário',
-      type: 'income',
-      icon: 'briefcase',
-      color: '#44836a',
-      tint: '#e6f2ea',
-    },
-    extra: {
-      name: 'Renda extra',
-      type: 'income',
-      icon: 'spark',
-      color: '#718950',
-      tint: '#eff4e4',
-    },
-    recebimento: {
-      name: 'Outras receitas',
-      type: 'income',
-      icon: 'wallet',
-      color: '#648e80',
-      tint: '#e5f0eb',
-    },
+    moradia: { name: 'Moradia', type: 'expense', icon: 'home' },
+    alimentacao: { name: 'Alimentação', type: 'expense', icon: 'basket' },
+    transporte: { name: 'Transporte', type: 'expense', icon: 'car' },
+    lazer: { name: 'Lazer', type: 'expense', icon: 'ticket' },
+    saude: { name: 'Saúde', type: 'expense', icon: 'heart' },
+    educacao: { name: 'Educação', type: 'expense', icon: 'book' },
+    outros: { name: 'Outros', type: 'expense', icon: 'shapes' },
+    salario: { name: 'Salário', type: 'income', icon: 'briefcase' },
+    extra: { name: 'Renda extra', type: 'income', icon: 'spark' },
+    recebimento: { name: 'Outras receitas', type: 'income', icon: 'wallet' },
   };
   const themes = {
-    shield: { name: 'Reserva', color: '#3b7959', tint: '#e5f0e6' },
-    plane: { name: 'Viagem', color: '#61869b', tint: '#e6f0f5' },
-    home: { name: 'Casa', color: '#ad8553', tint: '#fbefdc' },
-    book: { name: 'Estudo', color: '#8976ad', tint: '#f0eaf8' },
-    monitor: { name: 'Tecnologia', color: '#617d88', tint: '#e8f0f1' },
-    flag: { name: 'Outra meta', color: '#9b7b5a', tint: '#f4ece2' },
+    shield: { name: 'Reserva' },
+    plane: { name: 'Viagem' },
+    home: { name: 'Casa' },
+    book: { name: 'Estudo' },
+    monitor: { name: 'Tecnologia' },
+    flag: { name: 'Outra meta' },
   };
   const MAX_CENTS = 99999999999;
   const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });

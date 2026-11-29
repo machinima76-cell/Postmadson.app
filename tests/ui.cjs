@@ -5,6 +5,7 @@ const path = require('node:path');
 const os = require('node:os');
 const { execFileSync } = require('node:child_process');
 const { chromium } = require('playwright-core');
+const palette = require('./palette.cjs');
 const base = process.env.PRUMO_URL || 'http://127.0.0.1:8000';
 const apk = path.resolve(__dirname, '../apk/Prumo.apk');
 
@@ -21,6 +22,7 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
       locale: 'pt-BR',
       timezoneId: 'America/Sao_Paulo',
       viewport: { width: 1280, height: 860 },
+      colorScheme: 'light', // o tema do Prumo é escuro também em um sistema claro
     });
     const page = await context.newPage();
     page.setDefaultTimeout(4500);
@@ -42,6 +44,7 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
     assert.equal(await heading(), 'Visão geral');
     assert.equal(await page.locator('.mode-btn').textContent(), 'Demonstração');
     assert.equal(await page.locator('.bar-col').count(), 6);
+    await palette.overview(page);
     await page.locator('#chart-range').selectOption('3');
     assert.equal(await page.locator('.bar-col').count(), 3);
     const demoBefore = await page.evaluate(() => localStorage.getItem('prumo.finance.v1.demo'));
@@ -57,6 +60,7 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
     await page.locator('[data-action="mode"][data-value="personal"]').click();
     assert.deepEqual((await personal()).transactions, []);
     await click('new-tx');
+    await palette.form(page);
     await page.locator('[data-action="tx-type"][data-value="income"]').click();
     await fill('tx-form', 'title', 'Salário de teste');
     await fill('tx-form', 'cents', '2.500,50');
@@ -202,6 +206,7 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
     execFileSync('unzip', ['-q', apk, 'assets/*', '-d', temp]);
     const offline = await browser.newContext({
       viewport: { width: 360, height: 720 },
+      colorScheme: 'dark',
       locale: 'pt-BR',
     });
     const types = {
@@ -222,12 +227,14 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
     await app.goto('https://appassets.androidplatform.net/index.html');
     await app.locator('main h1').waitFor();
     assert.equal(await app.locator('.mode-btn').textContent(), 'Espaço pessoal');
+    await palette.overview(app);
     assert.equal(await app.locator('a[download]').count(), 0);
     assert.equal(
       await app.locator('.balance .amount').textContent(),
       await app.evaluate(() => Finance.money(0)),
     );
     await app.locator('[data-action="new-tx"]').first().click();
+    await palette.form(app);
     assert.equal(await app.evaluate(() => window.prumoBack()), true);
     assert.equal(await app.locator('.sheet').count(), 0);
     assert.equal(await app.evaluate(() => window.prumoBack()), false);
