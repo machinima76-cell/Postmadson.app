@@ -2,7 +2,7 @@
 
 App Android em português para controlar gastos e metas, sem conta ou conexão bancária. Os lançamentos manuais e a leitura do QR funcionam no aparelho. A internet é usada apenas na **consulta opcional ao portal fiscal** para completar os dados de uma nota.
 
-**[Baixar o APK — Prumo 1.1.0](apk/Prumo.apk)** · [Checksum SHA-256](apk/Prumo.apk.sha256)
+**[Baixar o APK — Prumo 1.2.0](apk/Prumo.apk)** · [Checksum SHA-256](apk/Prumo.apk.sha256)
 
 ## Instalar e começar
 
@@ -10,6 +10,17 @@ App Android em português para controlar gastos e metas, sem conta ou conexão b
 2. Abra o arquivo no Android **8.0 ou superior**, com o Android System WebView atualizado. Se o sistema pedir autorização para instalar a partir dessa fonte, prossiga somente se confiar no arquivo.
 3. Na **Visão geral**, toque em **Novo gasto** para informar descrição, valor, categoria e data. O formulário começa em **Despesa** e também permite escolher **Receita**. O saldo é a diferença entre receitas e despesas **do mês selecionado**, não um saldo bancário acumulado.
 4. Toque em **Nova meta** na tela inicial (ou na aba **Metas**) e defina o valor-alvo e, se desejar, o prazo e o valor já guardado. Use **Guardar valor** para registrar cada aporte. Os aportes acompanham reservas: **não** geram despesas nem movimentam dinheiro de verdade.
+
+### Comparar meses
+
+Em **Visão geral → Comparação mensal**, as barras mostram o mês selecionado e o imediatamente anterior, na mesma escala e com os valores em reais. Use as setas ou o calendário para mudar o período, inclusive entre dezembro e janeiro. Compare **despesas totais**, **gastos fixos**, **receitas** ou uma **categoria**. A diferença é exibida em reais e em percentual; se o mês anterior tiver total zero, não há percentual a calcular. No total de despesas, toque em **Maior variação** para ver a categoria que mais mudou em reais.
+
+### Repetir um gasto fixo
+
+- Em **Novo gasto**, informe o valor e a primeira data e marque **Repetir todo mês**. Há também o atalho **Transações → Novo fixo**. Você pode abrir uma despesa manual existente e marcá-la: a primeira ocorrência **substitui** o lançamento avulso, sem duplicá-lo. Receitas, notas fiscais e aportes não se repetem automaticamente.
+- A despesa entra **uma vez por mês** no extrato, saldo e gráficos, desde o mês inicial. Isso inclui o compromisso do mês inteiro, mesmo antes do vencimento; **não** é débito bancário nem confirmação de pagamento. Não é preciso abrir o app na virada do mês. Um vencimento no dia 31 cai no último dia dos meses mais curtos e volta ao dia 31 quando possível.
+- Para mudar o valor, abra o mês, toque no lançamento **Fixo** e escolha **Somente este mês** (exceção) ou **A partir deste mês** (novo padrão). Exemplo: uma internet de R$ 100 pode custar R$ 120 apenas em fevereiro e voltar a R$ 100 em março. Com um reajuste a partir de março, janeiro e fevereiro continuam como estavam. Reajustes futuros já agendados e exceções específicas de outros meses são preservados.
+- **Pular mês** retira só aquela cobrança. Para reativá-la, abra o mesmo mês em **Transações → Ver fixos**, toque em **Pulado** e salve um valor. **A partir deste mês → Encerrar repetição** pede confirmação e remove as ocorrências a partir do mês escolhido, mantendo o histórico anterior.
 
 ### Ler nota ou cupom pelo QR code
 
@@ -28,8 +39,8 @@ App Android em português para controlar gastos e metas, sem conta ou conexão b
 
 | Aba | Recursos |
 | --- | --- |
-| **Visão geral** | Atalhos **Ler nota fiscal**, **Novo gasto** e **Nova meta**. Saldo mensal, receitas, despesas, comparação com o mês anterior, gráfico de 3 ou 6 meses, gastos por categoria e últimos lançamentos. |
-| **Transações** | Criação, edição e exclusão com confirmação. Busca por descrição e filtros por mês, tipo e categoria. |
+| **Visão geral** | Atalhos **Ler nota fiscal**, **Novo gasto** e **Nova meta**. Saldo mensal, receitas, despesas, gráfico comparativo de dois meses com filtros, fluxo de caixa de 3 ou 6 meses, gastos por categoria e últimos lançamentos. |
+| **Transações** | Criação, edição e exclusão com confirmação. Busca por descrição e filtros por mês, tipo e categoria. Cadastro e ajuste de gastos fixos mensais. |
 | **Metas** | Valor-alvo, ícone, prazo opcional, total reservado, progresso e histórico de aportes. É possível corrigir uma meta ou remover um aporte. |
 
 ### Dados e cópias de segurança
@@ -38,7 +49,7 @@ App Android em português para controlar gastos e metas, sem conta ou conexão b
 - Os registros ficam no armazenamento privado da WebView (ou do navegador na prévia). Não há servidor de dados, telemetria ou sincronização entre aparelhos.
 - A consulta opcional envia ao portal apenas o endereço fiscal lido (que pode conter identificadores da nota). Não enviamos histórico financeiro nem imagens. Para evitar duplicatas e reconhecer emitentes, o registro usa hashes SHA-256, não a chave completa, CPF do consumidor, XML, foto ou HTML do portal. Se a despesa for excluída, será possível importar a nota novamente.
 - **Antes de desinstalar ou limpar os dados**, use **Preferências → Exportar JSON**. No Android, o seletor do sistema permite escolher o destino sem conceder acesso amplo aos arquivos. O JSON **não é criptografado**: guarde-o em local seguro.
-- **Restaurar cópia** valida o arquivo e pede confirmação antes de substituir o espaço atual. Limites por espaço: 4 MB e 10 mil registros entre transações, metas e aportes.
+- **Restaurar cópia** valida o arquivo e pede confirmação antes de substituir o espaço atual. Os backups novos (formato 2, Prumo 1.2+) incluem as regras mensais, reajustes, exceções e encerramentos; não acumulam cópias de cada mês. A atualização também abre os dados e backups do formato 1 (Prumo 1.0/1.1) sem transformar despesas existentes em fixas por conta própria. Limites por espaço: 4 MB e 10 mil registros entre transações avulsas, metas, aportes, faixas de valor dos fixos (incluindo a inicial) e exceções.
 
 ## Desenvolvimento
 
@@ -87,14 +98,14 @@ python3 scripts/check-apk.py
 npm test  # Node 18+, não precisa instalar dependências
 ```
 
-Os testes do modelo cobrem centavos, datas, troca de ano/mês, categorias, metas, aportes, validação das cópias, formatos de QR fiscal, chave de acesso e deduplicação. Para o teste de interface, deixe a prévia em execução e use um Chromium instalado:
+Os testes do modelo cobrem centavos, datas, troca de ano/mês, categorias, metas, aportes, validação das cópias, formatos de QR fiscal, chave de acesso, deduplicação, séries de gastos fixos, comparativos com base zero e migração de dados. Para o teste de interface, deixe a prévia em execução e use um Chromium instalado:
 
 ```sh
 npm ci
 CHROMIUM_PATH=/caminho/para/chromium npm run test:ui
 ```
 
-O teste de interface exercita criação/edição/exclusão, persistência após recarga, filtros, aportes, backup/restauração e download do APK. Também abre os assets extraídos do APK em sua origem virtual, sem recursos externos. A suíte fiscal usa vídeo de câmera virtual com um QR codificado, foto, XML e respostas **simuladas** de um portal para exercitar classificação automática, revisão, duplicatas e cancelamento. Não são consultados documentos reais nos testes. Estes testes de navegador não substituem a instalação em um aparelho físico nem garantem disponibilidade dos portais estaduais.
+Os testes de interface exercitam criação/edição/exclusão, persistência após recarga, filtros, aportes, backup/restauração e download do APK. A suíte de recorrência confere conversão de avulso, ajuste mensal ou futuro, meses pulados, encerramento e os valores do gráfico após cada mudança. A suíte também abre os assets extraídos do APK em sua origem virtual, sem recursos externos. A suíte fiscal usa vídeo de câmera virtual com um QR codificado, foto, XML e respostas **simuladas** de um portal para exercitar classificação automática, revisão, duplicatas e cancelamento. Não são consultados documentos reais nos testes. Estes testes de navegador não substituem a instalação em um aparelho físico nem garantem disponibilidade dos portais estaduais.
 
 ### Componentes locais
 

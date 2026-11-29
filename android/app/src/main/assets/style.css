@@ -2395,3 +2395,438 @@ body.modal-open {
     height: 170px;
   }
 }
+
+/* Comparação: as duas barras usam a mesma escala, incluindo a linha de base zero. */
+.comparison-panel {
+  margin-top: 17px;
+}
+.comparison-panel .panel-head {
+  margin-bottom: 16px;
+}
+.compare-tools,
+.compare-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.compare-nav {
+  gap: 2px;
+}
+.compare-nav .icon-btn {
+  width: 28px;
+  height: 29px;
+  border: 1px solid var(--line);
+  background: #fafcf7;
+  border-radius: 7px;
+}
+.compare-nav .icon-btn:hover {
+  background: #edf3e6;
+}
+.compare-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(175px, 0.32fr);
+  align-items: stretch;
+  gap: clamp(18px, 2.5vw, 38px);
+}
+.compare-bars {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  align-items: center;
+  column-gap: 14px;
+  row-gap: 12px;
+  padding: 5px 0;
+}
+.compare-row {
+  display: contents;
+}
+.compare-period {
+  display: grid;
+  gap: 1px;
+}
+.compare-period small,
+.compare-change small {
+  font-size: 9px;
+  color: #6a7b65;
+  font-weight: 750;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+.compare-period b {
+  font-size: 12px;
+  letter-spacing: -0.025em;
+}
+.compare-track {
+  height: 12px;
+  border-radius: 4px;
+  background: #f1f4ed;
+  overflow: hidden;
+}
+.compare-track i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: repeating-linear-gradient(125deg, #c6d6b9 0 4px, #d3dfc7 4px 7px);
+}
+.selected-period .compare-track i {
+  background: #427857;
+}
+.compare-value {
+  text-align: right;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.compare-change {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px 15px;
+  border-radius: 12px;
+  background: #f2f5ef;
+}
+.compare-change strong {
+  font-size: clamp(18px, 1.6vw, 26px);
+  letter-spacing: -0.055em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.compare-change span {
+  color: #52654e;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.compare-change.more-cost {
+  background: #faf1e9;
+}
+.compare-change.more-cost span {
+  color: #895c3b;
+}
+.compare-change.less-cost {
+  background: #eaf3e5;
+}
+.compare-change.less-cost span {
+  color: #426c40;
+}
+.compare-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid #eaeee6;
+  padding-top: 10px;
+  margin-top: 13px;
+  color: #687861;
+  font-size: 10.5px;
+  flex-wrap: wrap;
+}
+.compare-foot > span,
+.compare-insight {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.compare-insight {
+  padding: 2px 0;
+  text-align: left;
+  color: #486846;
+  font-size: 10.5px;
+  flex-wrap: wrap;
+}
+.compare-insight:hover {
+  text-decoration: underline;
+}
+/* Repetições mensais: destaque sutil no extrato e escopo explícito nos ajustes. */
+.fixed-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 17px;
+  padding: 15px 19px;
+  border: 1px solid #d9e5ce;
+  background: #edf4e5;
+  border-radius: 14px;
+}
+.fixed-summary-heading,
+.fixed-summary-tools,
+.fixed-editor-intro,
+.fixed-row-title,
+.fixed-tag {
+  display: flex;
+  align-items: center;
+}
+.fixed-summary-heading {
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+}
+.fixed-summary h2 {
+  font-size: 16px;
+}
+.fixed-summary p,
+.fixed-editor-intro small {
+  font-size: 11px;
+  color: #62765a;
+}
+.fixed-summary-amount {
+  font-variant-numeric: tabular-nums;
+  font-size: 19px;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.fixed-summary-tools {
+  gap: 12px;
+}
+.fixed-summary-tools .btn {
+  background: #fcfdf9;
+}
+.fixed-row-title {
+  min-width: 0;
+  gap: 5px;
+}
+.fixed-row-title strong {
+  min-width: 0;
+}
+.fixed-tag {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+  line-height: 1.5;
+  border-radius: 5px;
+  background: #eef4e8;
+  padding: 1px 5px;
+  font-size: 9px;
+  font-weight: 750;
+  color: #547448;
+}
+.skipped-value {
+  color: var(--muted);
+  font-weight: 650;
+  font-size: 11px;
+}
+.repeat-choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border: 1px solid #dde6d7;
+  border-radius: 11px;
+  cursor: pointer;
+  background: #fafcf7;
+}
+.repeat-choice[hidden] {
+  display: none;
+}
+.repeat-choice:has(input:checked) {
+  background: #eff6e6;
+  border-color: #b8d39e;
+}
+.repeat-choice-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  background: #e6efdb;
+  border-radius: 8px;
+  color: #507145;
+}
+.repeat-choice strong,
+.repeat-choice small,
+.fixed-editor-intro strong,
+.fixed-editor-intro small,
+.fixed-scope strong,
+.fixed-scope small {
+  display: block;
+}
+.repeat-choice strong,
+.fixed-scope strong {
+  font-size: 12px;
+}
+.repeat-choice small,
+.fixed-scope small {
+  color: var(--muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+.repeat-choice input,
+.fixed-scope input {
+  flex: none;
+  accent-color: var(--green);
+  width: 17px;
+  height: 17px;
+}
+.repeat-choice input {
+  margin-left: auto;
+}
+.fixed-editor-intro {
+  gap: 10px;
+}
+.fixed-editor-intro strong {
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.fixed-editor-intro > div {
+  min-width: 0;
+}
+.fixed-context {
+  margin: 10px 0 15px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: #f2f6ee;
+  color: #556a4f;
+  font-size: 11px;
+}
+.fixed-scope {
+  display: grid;
+  gap: 6px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.fixed-scope legend {
+  font-size: 12px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: #41563e;
+}
+.fixed-scope label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 9px;
+  cursor: pointer;
+}
+.fixed-scope input {
+  margin: 1px 0 0;
+}
+.fixed-scope label:has(input:checked) {
+  background: #f1f7ea;
+  border-color: #bdcfae;
+}
+@media (max-width: 760px) {
+  .comparison-panel {
+    margin-top: 12px;
+  }
+  .comparison-panel .panel-head {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .compare-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .compare-bars {
+    column-gap: 9px;
+  }
+  .compare-period b,
+  .compare-value {
+    font-size: 12px;
+  }
+  .compare-change {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 2px 8px;
+    padding: 9px 11px;
+  }
+  .compare-change strong {
+    grid-column: 2;
+    grid-row: 1/3;
+    font-size: 20px;
+  }
+  .compare-change span {
+    grid-column: 1;
+  }
+  .compare-nav .icon-btn {
+    min-width: 34px;
+    min-height: 32px;
+  }
+  .fixed-summary {
+    flex-wrap: wrap;
+    gap: 7px 11px;
+    padding: 13px;
+  }
+  .fixed-summary-tools {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  .fixed-summary-amount {
+    font-size: 16px;
+  }
+  .fixed-summary .icon-box {
+    width: 31px;
+    height: 31px;
+    border-radius: 8px;
+  }
+  .compare-foot {
+    gap: 6px;
+  }
+  .compare-insight {
+    padding: 4px 0;
+  }
+}
+@media (max-width: 480px) {
+  .compare-tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .compare-bars {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 11px;
+  }
+  .compare-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
+    align-items: center;
+  }
+  .compare-period {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .compare-period small {
+    font-size: 8px;
+  }
+  .compare-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .compare-track {
+    grid-row: 2;
+    grid-column: 1/-1;
+    height: 10px;
+  }
+  .compare-change strong {
+    max-width: 48vw;
+  }
+  .fixed-summary-amount {
+    max-width: 42%;
+  }
+  .fixed-summary-tools .btn {
+    min-height: 35px;
+  }
+}
+@media (pointer: coarse) {
+  .compare-nav .icon-btn,
+  .comparison-panel .range-select,
+  .fixed-summary-tools button,
+  .compare-insight {
+    min-height: 44px;
+  }
+  .compare-nav .icon-btn {
+    min-width: 44px;
+  }
+  .fixed-scope label {
+    min-height: 44px;
+  }
+}

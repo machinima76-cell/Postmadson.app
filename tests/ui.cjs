@@ -231,10 +231,22 @@ const apk = path.resolve(__dirname, '../apk/Prumo.apk');
     assert.equal(await app.evaluate(() => window.prumoBack()), true);
     assert.equal(await app.locator('.sheet').count(), 0);
     assert.equal(await app.evaluate(() => window.prumoBack()), false);
+    await app.locator('nav [data-nav="transactions"]:visible').click();
+    await app.locator('[data-action="new-fixed"]').click();
+    await app.locator('#tx-form [name="title"]').fill('Assinatura offline');
+    await app.locator('#tx-form [name="cents"]').fill('90,00');
+    await app.locator('#tx-form [name="date"]').fill('2026-01-31');
+    await app.locator('#tx-form button[type="submit"]').click();
+    await app.locator('nav [data-nav="overview"]:visible').click();
+    await app.locator('.compare-nav [data-value="1"]').click();
+    await app.locator('#compare-measure').selectOption('fixed');
+    const monthly = await app.evaluate(() => Finance.money(9000));
+    assert.deepEqual(await app.locator('.compare-value').allTextContents(), [monthly, monthly]);
+    assert.deepEqual(await app.locator('.compare-period b').allTextContents(), ['Jan 2026', 'Fev 2026']);
     await offline.close();
     assert.deepEqual(errors, []);
     console.log(
-      'OK: a interface empacotada inicia vazia no espaço pessoal e funciona sem recursos externos.',
+      'OK: o APK inicia no espaço pessoal e compara gastos fixos entre meses sem recursos externos.',
     );
   } finally {
     await browser.close();

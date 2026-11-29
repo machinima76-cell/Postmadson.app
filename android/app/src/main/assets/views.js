@@ -46,7 +46,7 @@ window.Views = (() => {
   }
   function shell(state, native) {
     document.getElementById('sidebar').innerHTML =
-      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.1.0</span></div></div>`;
+      `${brand()}<div class="brand-caption">Finanças pessoais</div><div class="nav-label">Principal</div><nav class="side-nav" aria-label="Principal">${nav(state)}</nav><div class="nav-divider"></div><div class="nav-tools">${action('settings', icon('tune', 19) + '<span>Preferências</span>', 'nav-item', 'aria-label="Preferências" title="Preferências"')}</div><div class="sidebar-bottom">${!native ? `<div class="install-card"><div class="install-art">${icon('phone', 20)}</div><strong>Prumo no Android</strong><p>Suas finanças no bolso,<br>mesmo sem internet.</p><a class="install-link" href="/apk/Prumo.apk" download="Prumo.apk" aria-label="Baixar APK do Prumo"><span>Baixar APK</span>${icon('download', 15)}</a></div>` : ''}<div class="side-foot"><span>${icon('lock', 12)} Uso local</span><span>v1.2.0</span></div></div>`;
     document.getElementById('bottom-nav').innerHTML =
       nav(state, true) +
       action(
@@ -106,6 +106,48 @@ window.Views = (() => {
       prev = F.totals(s.data, F.offsetMonth(s.month, -1));
     return `<section class="metric-grid" aria-label="Resumo do mês"><article class="metric balance">${relief()}<div class="label">${box('wallet', '#dcead0', '#ffffff13', 17)}Saldo do mês</div>${action('hide-balance', icon(s.hidden ? 'eyeoff' : 'eye', 15), 'icon-btn eye', `aria-label="${s.hidden ? 'Mostrar' : 'Ocultar'} saldo do mês"`)}<strong class="amount">${s.hidden ? '••••••' : F.money(now.balance)}</strong><div class="metric-note">Receitas menos despesas</div></article>${metric(s, 'income', now.income, prev.income)}${metric(s, 'expense', now.expense, prev.expense)}</section>`;
   }
+  const signedMoney = (cents) =>
+    (cents > 0 ? '+ ' : cents < 0 ? '− ' : '') + F.money(Math.abs(cents));
+  function comparison(s) {
+    const c = F.compareMonths(s.data, s.month, s.compareMeasure),
+      scale = Math.max(c.previous, c.current, 1);
+    const favorable = c.measure === 'income' ? c.difference > 0 : c.difference < 0;
+    const tone = c.difference === 0 ? 'neutral' : favorable ? 'less-cost' : 'more-cost';
+    const change =
+      c.percent === null
+        ? c.current
+          ? 'Mês anterior zerado · sem %'
+          : 'Sem movimento nos dois meses'
+        : c.difference === 0
+          ? '0% · sem alteração'
+          : `${pct(Math.abs(c.percent))} ${c.difference > 0 ? 'a mais' : 'a menos'}`;
+    const bar = (month, cents, current) =>
+      `<div class="compare-row ${current ? 'selected-period' : ''}"><span class="compare-period"><small>${current ? 'Selecionado' : 'Anterior'}</small><b>${monthName(month, true)} ${month.slice(0, 4)}</b></span><span class="compare-track" aria-hidden="true"><i style="width:${(100 * cents) / scale}%"></i></span><strong class="compare-value">${F.money(cents)}</strong></div>`;
+    const options = (group) =>
+      Object.entries(F.comparisonMeasures)
+        .filter(([k]) => k.startsWith('cat:') === group)
+        .map(([k, v]) => `<option value="${k}" ${c.measure === k ? 'selected' : ''}>${v}</option>`)
+        .join('');
+    const arrow = (step, label, symbol) => {
+      const month = F.offsetMonth(s.month, step);
+      return action(
+        'compare-step',
+        icon(symbol, 14),
+        'icon-btn',
+        `data-value="${step}" aria-label="${label}: ${monthText(month)}" title="${label}: ${monthText(month)}" ${F.monthOK(month) ? '' : 'disabled'}`,
+      );
+    };
+    const insight =
+      c.measure === 'expense' && c.biggest
+        ? action(
+            'compare-set',
+            `Maior variação: <b>${F.comparisonMeasures[c.biggest.measure]}</b> (${signedMoney(c.biggest.difference)}) ${icon('right', 12)}`,
+            'compare-insight',
+            `data-value="${c.biggest.measure}"`,
+          )
+        : '';
+    return `<section class="panel comparison-panel" aria-labelledby="compare-title"><div class="panel-head"><div><h2 id="compare-title">Comparação mensal</h2><p class="panel-desc">Veja a diferença entre o mês selecionado e o anterior.</p></div><div class="compare-tools"><label class="range-select">${F.comparisonMeasures[c.measure]} ${icon('chevron', 12)}<select id="compare-measure" aria-label="O que comparar">${options(false)}<optgroup label="Despesas por categoria">${options(true)}</optgroup></select></label><div class="compare-nav">${arrow(-1, 'Comparar mês anterior', 'left')}${arrow(1, 'Comparar mês seguinte', 'right')}</div></div></div><div class="compare-body"><div class="compare-bars" role="group" aria-label="${F.comparisonMeasures[c.measure]} nos dois meses">${bar(c.previousMonth, c.previous, false)}${bar(c.month, c.current, true)}</div><div class="compare-change ${tone}"><small>Diferença entre os meses</small><strong>${signedMoney(c.difference)}</strong><span>${change}</span></div></div><div class="compare-foot"><span>${icon('info', 13)} ${c.measure === 'income' ? 'Receitas registradas em cada mês.' : 'Os gastos fixos já estão incluídos nos totais.'}</span>${insight}</div></section>`;
+  }
   function axisValue(cents) {
     const value = cents / 100,
       unit =
@@ -134,7 +176,7 @@ window.Views = (() => {
     const chart = `<div class="legend"><span><i class="key" style="--key:#3b7052"></i>Receitas</span><span><i class="key" style="--key:#bcda91"></i>Despesas</span></div><div class="chart-area"><div class="axis">${[3, 2, 1, 0].map((n) => `<span>${axisValue(Math.round((top * n) / 3))}</span>`).join('')}</div><div class="plot"><div class="grid-lines" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${points
       .map((p) => {
         const tip = `${monthText(p.month)} · Receitas: ${F.money(p.income)} · Despesas: ${F.money(p.expense)}`;
-        return `<button class="bar-col ${p.month === s.month ? 'current' : ''}" data-action="chart-month" data-value="${p.month}" data-tip="${tip}" title="${tip}" aria-label="Ver ${tip}"><span class="bars"><i class="bar" style="height:${(p.income / top) * 100}%"></i><i class="bar expense" style="height:${(p.expense / top) * 100}%"></i></span><span class="bar-label">${monthName(p.month, true)}</span></button>`;
+        return `<button class="bar-col ${p.month === s.month ? 'current' : ''}" data-action="chart-month" data-value="${p.month}" ${F.monthOK(p.month) ? '' : 'disabled'} data-tip="${tip}" title="${tip}" aria-label="Ver ${tip}"><span class="bars"><i class="bar" style="height:${(p.income / top) * 100}%"></i><i class="bar expense" style="height:${(p.expense / top) * 100}%"></i></span><span class="bar-label">${monthName(p.month, true)}</span></button>`;
       })
       .join(
         '',
@@ -164,14 +206,19 @@ window.Views = (() => {
   function txRow(t, full = false) {
     const cat = F.categories[t.category],
       income = t.type === 'income';
+    const skipped = t.fixedId && t.skipped;
     const badge = box(cat.icon, '#52694b', cat.tint, 17),
-      value = `<span class="row-amount ${income ? 'positive' : ''}">${income ? '+' : '−'} ${F.money(t.cents)}</span>`;
-    const title = `<strong>${esc(t.title)}</strong>`,
+      value = skipped
+        ? '<span class="row-amount skipped-value">Não lançado</span>'
+        : `<span class="row-amount ${income ? 'positive' : ''}">${income ? '+' : '−'} ${F.money(t.cents)}</span>`;
+    const title = t.fixedId
+        ? `<span class="fixed-row-title"><strong>${esc(t.title)}</strong><span class="fixed-tag">${icon('repeat', 10)}${t.skipped ? 'Pulado' : 'Fixo'}</span></span>`
+        : `<strong>${esc(t.title)}</strong>`,
       date = `<time class="row-date" datetime="${t.date}">${dateText(t.date)}</time>`;
     const label = esc(
-      `Editar ${t.title}, ${cat.name}, ${dateText(t.date, true)}, ${F.money(t.cents)}`,
+      `${t.fixedId ? 'Ajustar gasto fixo' : 'Editar'} ${t.title}, ${cat.name}, ${dateText(t.date, true)}, ${skipped ? 'não lançado' : F.money(t.cents)}`,
     );
-    return `<button class="list-row ${full ? 'ledger-row' : ''}" data-action="edit-tx" data-id="${t.id}" aria-label="${label}">${full ? `<span class="desc-cell">${badge}<span class="row-copy">${title}<small>${cat.name} · ${dateText(t.date)}</small></span></span><span class="category-cell">${cat.name}</span>${date}${value}${icon('right', 12)}` : `${badge}<span class="row-copy">${title}<small>${cat.name}</small></span>${date}${value}`}</button>`;
+    return `<button class="list-row ${full ? 'ledger-row' : ''}" data-action="${t.fixedId ? 'edit-fixed' : 'edit-tx'}" data-id="${t.fixedId || t.id}" data-value="${t.date.slice(0, 7)}" aria-label="${label}">${full ? `<span class="desc-cell">${badge}<span class="row-copy">${title}<small>${cat.name} · ${dateText(t.date)}</small></span></span><span class="category-cell">${cat.name}</span>${date}${value}${icon('right', 12)}` : `${badge}<span class="row-copy">${title}<small>${cat.name}</small></span>${date}${value}`}</button>`;
   }
   function recent(s) {
     const tx = sortedTx(s).slice(0, 4);
@@ -201,7 +248,7 @@ window.Views = (() => {
   }
   const overview = (s) =>
     metrics(s) +
-    `<section class="data-grid" aria-label="Análise financeira">${flow(s)}${categoryCard(s)}</section><section class="data-grid" aria-label="Atividade e objetivos">${recent(s)}${goalPreview(s)}</section>`;
+    `<div id="month-comparison">${comparison(s)}</div><section class="data-grid" aria-label="Análise financeira">${flow(s)}${categoryCard(s)}</section><section class="data-grid" aria-label="Atividade e objetivos">${recent(s)}${goalPreview(s)}</section>`;
   function catOptions(type, selected = '', all = false) {
     return (
       (all ? '<option value="">Todas as categorias</option>' : '') +
@@ -220,9 +267,13 @@ window.Views = (() => {
       .toLowerCase();
   function ledgerResults(s) {
     const q = normalize(s.query.trim()),
-      result = sortedTx(s).filter(
+      source =
+        s.type === 'fixed'
+          ? F.fixedInMonth(s.data, s.month, true).sort((a, b) => b.date.localeCompare(a.date))
+          : sortedTx(s),
+      result = source.filter(
         (t) =>
-          (!s.type || t.type === s.type) &&
+          (!s.type || s.type === 'fixed' || t.type === s.type) &&
           (!s.category || t.category === s.category) &&
           (!q || normalize(t.title + ' ' + F.categories[t.category].name).includes(q)),
       );
@@ -245,6 +296,18 @@ window.Views = (() => {
         '',
       )}${pages > 1 ? `<div class="pager">${action('prev-page', icon('left', 15), 'icon-btn', `aria-label="Página anterior" ${idx === 0 ? 'disabled' : ''}`)}<span>${idx + 1} de ${pages}</span>${action('next-page', icon('right', 15), 'icon-btn', `aria-label="Próxima página" ${idx === pages - 1 ? 'disabled' : ''}`)}</div>` : ''}`;
   }
+  function fixedSummary(s) {
+    const all = F.fixedInMonth(s.data, s.month, true),
+      active = all.filter((t) => !t.skipped),
+      total = active.reduce((n, t) => n + t.cents, 0);
+    const count =
+      active.length === 1 ? '1 gasto já incluído' : `${active.length} gastos já incluídos`;
+    const skipped = all.length - active.length;
+    const note = all.length
+      ? `${count} no total de ${monthName(s.month).toLowerCase()}.${skipped ? ` ${skipped} ${skipped === 1 ? 'pulado' : 'pulados'}.` : ''}`
+      : 'Cadastre uma vez para repetir nos próximos meses.';
+    return `<section class="fixed-summary" aria-label="Gastos fixos do mês"><div class="fixed-summary-heading">${box('repeat', '#476745', '#dcecc8', 20)}<div><h2>Gastos fixos</h2><p>${note}</p></div></div><strong class="fixed-summary-amount">${F.money(total)}</strong><div class="fixed-summary-tools">${all.length || s.type === 'fixed' ? action(s.type === 'fixed' ? 'clear-filters' : 'show-fixed', s.type === 'fixed' ? 'Ver todos' : 'Ver fixos', 'text-link') : ''}${action('new-fixed', icon('plus', 14) + 'Novo fixo', 'btn small')}</div></section>`;
+  }
   function transactions(s) {
     const t = F.totals(s.data, s.month);
     return `<section class="ledger-summary" aria-label="Resumo de transações">${[
@@ -258,15 +321,16 @@ window.Views = (() => {
       )
       .join(
         '',
-      )}</section><section class="panel"><div class="panel-head"><div><h2>Lançamentos do mês</h2><p class="panel-desc">Selecione uma transação para editar seus detalhes.</p></div></div><div class="ledger-filters"><label class="search">${icon('search', 16)}<input id="tx-search" type="search" value="${esc(s.query)}" maxlength="80" placeholder="Buscar transação…" aria-label="Buscar transação"></label><select class="filter-select" id="filter-type" aria-label="Filtrar por tipo">${[
+      )}</section>${fixedSummary(s)}<section class="panel"><div class="panel-head"><div><h2>Lançamentos do mês</h2><p class="panel-desc">Selecione uma transação para editar seus detalhes.</p></div></div><div class="ledger-filters"><label class="search">${icon('search', 16)}<input id="tx-search" type="search" value="${esc(s.query)}" maxlength="80" placeholder="Buscar transação…" aria-label="Buscar transação"></label><select class="filter-select" id="filter-type" aria-label="Filtrar por tipo">${[
       ['', 'Todos os tipos'],
       ['income', 'Receitas'],
       ['expense', 'Despesas'],
+      ['fixed', 'Gastos fixos'],
     ]
       .map(([k, v]) => `<option value="${k}" ${s.type === k ? 'selected' : ''}>${v}</option>`)
       .join(
         '',
-      )}</select><select class="filter-select" id="filter-category" aria-label="Filtrar por categoria">${catOptions(s.type, s.category, true)}</select></div><div id="ledger-results">${ledgerResults(s)}</div></section>`;
+      )}</select><select class="filter-select" id="filter-category" aria-label="Filtrar por categoria">${catOptions(s.type === 'fixed' ? 'expense' : s.type, s.category, true)}</select></div><div id="ledger-results">${ledgerResults(s)}</div></section>`;
   }
   const goalDate = (g) => (g.deadline ? `Até ${dateText(g.deadline, true)}` : 'Sem prazo definido');
   function goalCard(g) {
@@ -302,6 +366,7 @@ window.Views = (() => {
     goalDate,
     shell,
     page,
+    comparison,
     ledgerResults,
   };
 })();

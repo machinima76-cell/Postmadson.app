@@ -60,7 +60,7 @@ final class FiscalPortal {
                 c.setInstanceFollowRedirects(false); c.setUseCaches(false);
                 c.setConnectTimeout(4500); c.setReadTimeout(5500);
                 c.setRequestProperty("Accept", "text/html,application/xml,text/xml,application/xhtml+xml");
-                c.setRequestProperty("User-Agent", "Prumo/1.1 (consulta publica de documento fiscal)");
+                c.setRequestProperty("User-Agent", "Prumo/1.2 (consulta publica de documento fiscal)");
                 int status = c.getResponseCode();
                 if (status == 301 || status == 302 || status == 303 || status == 307 || status == 308) {
                     String next = c.getHeaderField("Location");

@@ -116,7 +116,7 @@ test('aportes não são despesas; meta ultrapassada não excede a barra de 100%'
 });
 test('cópias inválidas ou incompatíveis não podem substituir registros', () => {
   for (const change of [
-    (d) => (d.version = 2),
+    (d) => (d.version = 3),
     (d) => (d.transactions[0].cents = 1.5),
     (d) => (d.transactions[0].cents = 0),
     (d) => (d.transactions[0].category = 'alimentacao'),

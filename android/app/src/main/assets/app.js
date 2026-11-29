@@ -15,6 +15,7 @@
     page: 'overview',
     month: today().slice(0, 7),
     range: 6,
+    compareMeasure: 'expense',
     hidden: false,
     query: '',
     type: '',
@@ -27,8 +28,10 @@
   function load(mode) {
     const raw = localStorage.getItem(key(mode));
     if (raw !== null) {
-      const data = JSON.parse(raw);
-      if (!F.validData(data)) throw Error('Formato de dados inválido');
+      const data = F.readData(JSON.parse(raw));
+      if (!data) throw Error('Formato de dados inválido');
+      // Conservar a revisão original para a proteção contra gravações concorrentes.
+      // A migração só é gravada na próxima alteração explícita.
       return { data, snapshot: raw };
     }
     const fresh = mode === 'demo' ? F.demo() : F.empty();
@@ -103,7 +106,7 @@
     $('view').focus({ preventScroll: true });
   }
   function chooseMonth(month) {
-    if (!F.dateOK(month + '-01')) return;
+    if (!F.monthOK(month)) return;
     state.month = month;
     state.listPage = 0;
     closeModal(false);
@@ -248,20 +251,27 @@
         ),
       )
       .join('');
-  function txForm(id = '', manual = false) {
+  function repeatChoice(t, preset) {
+    if (t.receipt) return '';
+    const expense = t.type === 'expense';
+    return `<label class="repeat-choice" id="repeat-choice" ${expense ? '' : 'hidden'}><span class="repeat-choice-icon">${icon('repeat', 18)}</span><span><strong>Repetir todo mês</strong><small>Gasto fixo a partir desta data, uma vez por mês. O valor pode ser ajustado depois.</small></span><input type="checkbox" name="repeat" value="monthly" ${preset ? 'checked' : ''} ${expense ? '' : 'disabled'}></label>`;
+  }
+  function txForm(id = '', manual = false, presetFixed = false) {
     const existing = id ? transaction(id) : null;
     if (id && !existing) return;
     const t = existing || {
       title: '',
       type: 'expense',
-      category: 'alimentacao',
+      category: presetFixed ? 'moradia' : 'alimentacao',
       date: today().startsWith(state.month) ? today() : state.month + '-01',
     };
     modal(
       { kind: 'tx-form', id, type: t.type, fiscal: Boolean(t.receipt) },
       id ? 'Editar transação' : manual ? 'Novo gasto' : 'Nova transação',
-      'Registre uma entrada ou saída de dinheiro.',
-      `<form id="tx-form">${t.receipt ? '<p class="receipt-info">' + icon('qr', 16) + ' Gasto importado de nota fiscal.</p>' : `<div class="segmented" id="tx-types" role="group" aria-label="Tipo de transação">${typeButtons(t.type)}</div>`}${field('Descrição', `<input name="title" required maxlength="80" autocomplete="off" value="${esc(t.title)}" placeholder="Ex.: Mercado da semana">`)}${field('Valor (R$)', priceInput('cents', id ? V.amountText(t.cents) : ''))}<div class="fields-two">${field('Categoria', `<select name="category" id="tx-category">${V.catOptions(t.type, t.category)}</select>`)}${field('Data', dateInput('date', t.date))}</div>${formActions('Salvar transação', id, 'delete-tx')}</form>`,
+      presetFixed
+        ? 'Informe o primeiro vencimento e o valor mensal.'
+        : 'Registre uma entrada ou saída de dinheiro.',
+      `<form id="tx-form">${t.receipt ? '<p class="receipt-info">' + icon('qr', 16) + ' Gasto importado de nota fiscal.</p>' : `<div class="segmented" id="tx-types" role="group" aria-label="Tipo de transação">${typeButtons(t.type)}</div>`}${field('Descrição', `<input name="title" required maxlength="80" autocomplete="off" value="${esc(t.title)}" placeholder="Ex.: Mercado da semana">`)}${field('Valor (R$)', priceInput('cents', id ? V.amountText(t.cents) : ''))}<div class="fields-two">${field('Categoria', `<select name="category" id="tx-category">${V.catOptions(t.type, t.category)}</select>`)}${field('Data', dateInput('date', t.date))}</div>${repeatChoice(t, presetFixed)}${formActions('Salvar transação', id, 'delete-tx')}</form>`,
     );
   }
   function saveTx(form) {
@@ -285,16 +295,116 @@
     const t = { id: id || uid(), title, type, category, date, cents };
     // Manter a proteção contra releitura mesmo após corrigir a categoria ou o valor.
     if (id && transaction(id)?.receipt) t.receipt = transaction(id).receipt;
+    const recurring = type === 'expense' && !t.receipt && fd.get('repeat') === 'monthly';
     if (
       mutate((d) => {
-        if (id) d.transactions[d.transactions.findIndex((x) => x.id === id)] = t;
+        if (recurring) {
+          // Ao converter um avulso, sua primeira ocorrência o substitui, sem somar duas vezes.
+          if (id) d.transactions = d.transactions.filter((x) => x.id !== id);
+          d.fixedExpenses.push(F.makeFixed(uid(), t));
+        } else if (id) d.transactions[d.transactions.findIndex((x) => x.id === id)] = t;
         else d.transactions.push(t);
       })
     ) {
       state.month = date.slice(0, 7);
       resetFilters();
-      finish(id ? 'Transação atualizada.' : 'Transação registrada.');
+      finish(
+        recurring
+          ? 'Gasto fixo criado. Será incluído todo mês.'
+          : id
+            ? 'Transação atualizada.'
+            : 'Transação registrada.',
+      );
     }
+  }
+  function fixedForm(id, month, draft = {}) {
+    const rule = state.data.fixedExpenses.find((r) => r.id === id);
+    if (!rule || !F.monthOK(month)) return;
+    const t = F.fixedOccurrence(rule, month);
+    if (!t) return;
+    const forward = draft.scope === 'forward',
+      value =
+        draft.amount === undefined
+          ? V.amountText(t.skipped ? t.standardCents : t.cents)
+          : esc(draft.amount);
+    const scheduleNote = `Dia ${rule.day} de cada mês, ou o último dia se o mês for mais curto.`;
+    const note = t.skipped
+      ? 'Esta ocorrência está pulada e não entra no saldo. Salve um valor para reativá-la.'
+      : t.adjusted
+        ? 'Esta ocorrência tem um valor exclusivo.'
+        : 'O valor padrão se repete automaticamente.';
+    modal(
+      { kind: 'fixed-form', id, month },
+      'Ajustar gasto fixo',
+      `${V.monthText(month)} · ${F.categories[t.category].name}`,
+      `<form id="fixed-form"><div class="fixed-editor-intro">${box('repeat', '#42673e', '#dfedce')}<div><strong>${esc(t.title)}</strong><small>${scheduleNote}</small></div></div><p class="fixed-context">${note} Padrão do período: <b>${F.money(t.standardCents)}</b>.</p>${field('Valor (R$)', priceInput('cents', value))}<fieldset class="fixed-scope"><legend>Aplicar alteração</legend><label><input type="radio" name="scope" value="month" ${forward ? '' : 'checked'}><span><strong>Somente este mês</strong><small>Não muda o valor dos outros meses.</small></span></label><label><input type="radio" name="scope" value="forward" ${forward ? 'checked' : ''}><span><strong>A partir deste mês</strong><small>Altera o padrão daqui em diante, preservando reajustes e exceções já marcados para outros meses.</small></span></label></fieldset>${errorSlot()}<div class="form-actions">${action('remove-fixed', forward ? 'Encerrar repetição' : 'Pular mês', 'btn danger-quiet left-action', `id="remove-fixed" ${t.skipped && !forward ? 'disabled' : ''}`)}${action('back', 'Cancelar', 'btn')}<button type="submit" class="btn primary">${t.skipped ? 'Reativar gasto' : 'Salvar valor'}</button></div></form>`,
+    );
+  }
+  function applyFixed(id, month, cents, scope) {
+    return mutate((d) => {
+      const i = d.fixedExpenses.findIndex((r) => r.id === id),
+        rule = F.reviseFixed(d.fixedExpenses[i], month, cents, scope);
+      if (rule) d.fixedExpenses[i] = rule;
+      else d.fixedExpenses.splice(i, 1);
+    });
+  }
+  function saveFixed(form) {
+    const { id, month } = dialog,
+      fd = new FormData(form),
+      cents = F.parseMoney(fd.get('cents')),
+      scope = fd.get('scope');
+    if (!cents || !['month', 'forward'].includes(scope))
+      return formError('Informe um valor positivo e escolha quais meses alterar.');
+    if (applyFixed(id, month, cents, scope))
+      finish(
+        scope === 'month'
+          ? 'Gasto ajustado somente neste mês.'
+          : 'Valor padrão atualizado a partir deste mês.',
+      );
+  }
+  function removeFixed() {
+    if (dialog?.kind !== 'fixed-form') return;
+    const { id, month } = dialog,
+      fd = new FormData($('fixed-form')),
+      scope = fd.get('scope'),
+      forward = scope === 'forward';
+    const name = esc(state.data.fixedExpenses.find((r) => r.id === id).title),
+      period = V.monthText(month);
+    confirmDialog(
+      forward ? 'Encerrar repetição?' : 'Pular este mês?',
+      forward
+        ? `“${name}” deixará de entrar nas despesas de <strong>${period}</strong> em diante, inclusive nos meses com ajustes futuros. Os meses anteriores serão preservados.`
+        : `“${name}” não entrará nas despesas de <strong>${period}</strong>. Os outros meses não mudam. Para reativar, use Transações → Ver fixos.`,
+      forward ? 'Encerrar repetição' : 'Pular este mês',
+      () => {
+        if (applyFixed(id, month, null, scope))
+          finish(
+            forward
+              ? 'Repetição encerrada. Histórico anterior preservado.'
+              : 'Gasto pulado somente neste mês.',
+          );
+      },
+      () => fixedForm(id, month, { scope, amount: fd.get('cents') }),
+    );
+  }
+  function stepComparison(step) {
+    const delta = Number(step);
+    if (delta !== -1 && delta !== 1) return;
+    chooseMonth(F.offsetMonth(state.month, delta));
+    const same = document.querySelector(`.compare-nav [data-value="${delta}"]:not(:disabled)`);
+    (same || document.querySelector('.compare-nav button:not(:disabled)'))?.focus({
+      preventScroll: true,
+    });
+  }
+  function setComparison(measure) {
+    if (
+      !Object.prototype.hasOwnProperty.call(F.comparisonMeasures, measure) ||
+      !$('month-comparison')
+    )
+      return;
+    state.compareMeasure = measure;
+    $('month-comparison').innerHTML = V.comparison(state);
+    $('compare-measure').focus({ preventScroll: true });
   }
   function goalForm(id = '') {
     const existing = id ? goal(id) : null;
@@ -478,8 +588,8 @@
       if (!dialog || dialog.kind !== 'settings' || state.mode !== mode) return;
       let data;
       try {
-        data = JSON.parse(reader.result);
-        if (!F.validData(data)) throw Error();
+        data = F.readData(JSON.parse(reader.result));
+        if (!data) throw Error();
       } catch (_) {
         return formError(
           'Arquivo inválido. Selecione uma cópia JSON do Prumo. Seus dados foram preservados.',
@@ -487,7 +597,7 @@
       }
       confirmDialog(
         'Restaurar cópia?',
-        `A cópia contém <strong>${data.transactions.length} transações</strong> e <strong>${data.goals.length} metas</strong>. Ela substituirá apenas os dados do espaço ${mode === 'demo' ? 'de demonstração' : 'pessoal'}. Exporte os registros atuais se quiser mantê-los.`,
+        `A cópia contém <strong>${data.transactions.length} transações avulsas</strong>, <strong>${data.fixedExpenses.length} regras de gasto fixo</strong> e <strong>${data.goals.length} metas</strong>. Ela substituirá apenas os dados do espaço ${mode === 'demo' ? 'de demonstração' : 'pessoal'}. Exporte os registros atuais se quiser mantê-los.`,
         'Substituir dados',
         () => {
           if (save(data)) {
@@ -522,7 +632,12 @@
     month: () => monthPicker(),
     year: (_, v) => monthPicker(Number(v)),
     'pick-month': (_, v) => chooseMonth(v),
-    'chart-month': (_, v) => chooseMonth(v),
+    'chart-month': (_, v) => {
+      chooseMonth(v);
+      document.querySelector('.bar-col.current')?.focus({ preventScroll: true });
+    },
+    'compare-set': (_, v) => setComparison(v),
+    'compare-step': (_, v) => stepComparison(v),
     'hide-balance': () => {
       try {
         localStorage.setItem('prumo.hide', String(!state.hidden));
@@ -536,6 +651,15 @@
     },
     'new-tx': (_, v) => txForm('', v === 'manual'),
     'edit-tx': (id) => txForm(id),
+    'new-fixed': () => txForm('', true, true),
+    'edit-fixed': (id, m) => fixedForm(id, m),
+    'remove-fixed': removeFixed,
+    'show-fixed': () => {
+      resetFilters();
+      state.type = 'fixed';
+      render();
+      $('filter-type')?.focus({ preventScroll: true });
+    },
     'delete-tx': deleteTx,
     'tx-type': (_, v) => {
       if (
@@ -545,6 +669,13 @@
         ['expense', 'income'].includes(v)
       ) {
         dialog.type = v;
+        const row = $('repeat-choice');
+        if (row) {
+          row.hidden = v !== 'expense';
+          const input = row.querySelector('input');
+          input.disabled = row.hidden;
+          if (row.hidden) input.checked = false;
+        }
         $('tx-types').innerHTML = typeButtons(v);
         $('tx-category').innerHTML = V.catOptions(v, v === 'income' ? 'salario' : 'alimentacao');
       }
@@ -592,7 +723,12 @@
   document.addEventListener('submit', (e) => {
     e.preventDefault();
     if (!dialog) return;
-    const forms = { 'tx-form': saveTx, 'goal-form': saveGoal, 'deposit-form': saveDeposit };
+    const forms = {
+      'tx-form': saveTx,
+      'fixed-form': saveFixed,
+      'goal-form': saveGoal,
+      'deposit-form': saveDeposit,
+    };
     if (forms[e.target.id]) forms[e.target.id](e.target);
   });
   document.addEventListener('input', (e) => {
@@ -604,7 +740,16 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (dialog?.kind === 'fixed-form' && el.name === 'scope') {
+      const forward = el.value === 'forward',
+        rule = state.data.fixedExpenses.find((r) => r.id === dialog.id);
+      $('remove-fixed').textContent = forward ? 'Encerrar repetição' : 'Pular mês';
+      $('remove-fixed').disabled = !forward && F.fixedOccurrence(rule, dialog.month).skipped;
+    }
     switch (el.id) {
+      case 'compare-measure':
+        setComparison(el.value);
+        break;
       case 'chart-range':
         state.range = el.value === '3' ? 3 : 6;
         render();
