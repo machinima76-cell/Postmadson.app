@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lívia Sampaio — Modelo & Criadora de Conteúdo</title>
+<meta name="description" content="Portfólio oficial de Lívia Sampaio, modelo e criadora de conteúdo adulto. Conteúdo exclusivo, bastidores e agenda. Apenas para maiores de 18 anos." />
+<meta name="rating" content="adult" />
+<meta name="theme-color" content="#0b0a0a" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body class="locked">
+
+<!-- ===== AGE GATE 18+ ===== -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+  <div class="gate__card">
+    <span class="gate__kicker">Conteúdo adulto</span>
+    <h1 class="gate__title" id="gate-title">18<span>+</span></h1>
+    <p class="gate__text">
+      Este site contém material destinado a <strong>pessoas adultas</strong> —
+      fotografia sensual, lingerie e conteúdo de criadora.
+      Ao entrar, você declara ter <strong>18 anos ou mais</strong> e consentir
+      com esse tipo de conteúdo.
+    </p>
+    <div class="gate__actions">
+      <button class="btn btn--gold" id="gate-yes" type="button">Tenho 18 anos ou mais — Entrar</button>
+      <a class="btn btn--ghost" href="https://www.google.com" rel="noopener">Sair</a>
+    </div>
+    <p class="gate__fine">
+      Todas as pessoas retratadas são maiores de idade. Conteúdo fictício/artístico,
+      com personagens adultas e consentidas. Nada aqui é prostituição ou oferta de serviços sexuais.
+    </p>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header class="nav" id="nav">
+  <a class="nav__brand" href="#top">LÍVIA<span> SAMPAIO</span></a>
+  <nav class="nav__links" aria-label="Navegação principal">
+    <a href="#sobre">Sobre</a>
+    <a href="#galeria">Galeria</a>
+    <a href="#exclusivo">Exclusivo</a>
+    <a href="#contato">Contato</a>
+  </nav>
+  <a class="nav__cta" href="#exclusivo">Assinar</a>
+  <button class="nav__burger" id="burger" aria-label="Abrir menu" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+</header>
+
+<main id="top">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero__media">
+      <img src="public/img/hero.jpg" alt="Lívia Sampaio em vestido preto de alta-costura" fetchpriority="high" />
+    </div>
+    <div class="hero__overlay"></div>
+    <div class="hero__content">
+      <p class="eyebrow">Modelo · Criadora de conteúdo · Florianópolis</p>
+      <h1 class="hero__title">Elegância<br /><em>sem filtro</em></h1>
+      <p class="hero__lead">
+        Fotografia editorial, lingerie de autor e bastidores sem cortes.
+        Um espaço íntimo para quem gosta de beleza com atitude.
+      </p>
+      <div class="hero__actions">
+        <a class="btn btn--gold" href="#exclusivo">Ver conteúdo exclusivo</a>
+        <a class="btn btn--ghost" href="#galeria">Explorar galeria</a>
+      </div>
+      <ul class="hero__stats">
+        <li><strong>27</strong><span>anos</span></li>
+        <li><strong>1,74</strong><span>altura</span></li>
+        <li><strong>6</strong><span>anos de carreira</span></li>
+      </ul>
+    </div>
+    <span class="hero__scroll">role</span>
+  </section>
+
+  <!-- ===== SOBRE ===== -->
+  <section class="section sobre" id="sobre">
+    <div class="sobre__grid">
+      <figure class="sobre__img wrap-reveal">
+        <img src="public/img/rua.jpg" alt="Lívia em ensaio de rua, casaco camel" loading="lazy" />
+        <figcaption>Ensaio “Concreto”, 2025</figcaption>
+      </figure>
+      <div class="sobre__text wrap-reveal">
+        <p class="eyebrow">Sobre</p>
+        <h2 class="h2">Beleza que não pede<br />licença para existir.</h2>
+        <p>
+          Sou Lívia Sampaio, 27 anos, catarinense. Comecei na moda aos 21, entre
+          campanhas de joalheria e editoriais de inverno. Hoje divido a rotina
+          entre sets de fotografia e o meu estúdio próprio — onde crio o conteúdo
+          que não caberia em revista nenhuma.
+        </p>
+        <p>
+          Meu trabalho é sobre <em>presença</em>: luz dura, tecido, olhar direto.
+          Gosto de imagens que incomodam um pouco e continuam bonitas depois.
+        </p>
+        <ul class="tags">
+          <li>Editorial</li><li>Lingerie</li><li>Boudoir</li><li>Campanha</li><li>Direção criativa</li>
+        </ul>
+        <blockquote>
+          “Não é sobre aparecer. É sobre ser vista do jeito que eu escolhi.”
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== GALERIA ===== -->
+  <section class="section galeria" id="galeria">
+    <header class="section__head wrap-reveal">
+      <p class="eyebrow">Portfólio</p>
+      <h2 class="h2">Galeria</h2>
+      <p class="section__sub">Uma seleção de ensaios. Clique para ampliar.</p>
+    </header>
+
+    <div class="grid">
+      <figure class="tile tile--tall wrap-reveal" data-full="public/img/retrato.jpg" data-cap="Retrato — estúdio, 2025">
+        <img src="public/img/retrato.jpg" alt="Retrato editorial em vestido preto" loading="lazy" />
+        <figcaption>Retrato</figcaption>
+      </figure>
+      <figure class="tile tile--wide wrap-reveal" data-full="public/img/rooftop.jpg" data-cap="Rooftop — vestido de seda bronze">
+        <img src="public/img/rooftop.jpg" alt="Ensaio noturno em terraço com vestido de seda" loading="lazy" />
+        <figcaption>Rooftop</figcaption>
+      </figure>
+      <figure class="tile wrap-reveal" data-full="public/img/studio.jpg" data-cap="Preto &amp; branco — alfaiataria">
+        <img src="public/img/studio.jpg" alt="Ensaio em preto e branco com alfaiataria" loading="lazy" />
+        <figcaption>Alfaiataria</figcaption>
+      </figure>
+      <figure class="tile wrap-reveal" data-full="public/img/boudoir.jpg" data-cap="Boudoir — suite, luz quente">
+        <img src="public/img/boudoir.jpg" alt="Ensaio boudoir em robe de cetim champagne" loading="lazy" />
+        <figcaption>Boudoir</figcaption>
+      </figure>
+      <figure class="tile tile--wide wrap-reveal" data-full="public/img/praia.jpg" data-cap="Golden hour — litoral catarinense">
+        <img src="public/img/praia.jpg" alt="Ensaio na praia ao pôr do sol com vestido branco" loading="lazy" />
+        <figcaption>Golden hour</figcaption>
+      </figure>
+      <figure class="tile wrap-reveal" data-full="public/img/rua.jpg" data-cap="Concreto — street editorial">
+        <img src="public/img/rua.jpg" alt="Ensaio de rua com casaco camel" loading="lazy" />
+        <figcaption>Concreto</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ===== EXCLUSIVO ===== -->
+  <section class="section exclusivo" id="exclusivo">
+    <div class="exclusivo__bg" aria-hidden="true">
+      <img src="public/img/boudoir.jpg" alt="" loading="lazy" />
+    </div>
+    <div class="exclusivo__inner wrap-reveal">
+      <p class="eyebrow eyebrow--gold">Área 18+</p>
+      <h2 class="h2">Conteúdo exclusivo</h2>
+      <p class="exclusivo__lead">
+        Ensaios completos, sets que não vão para o Instagram, vídeos de bastidor
+        e mensagens diretas. Sem censura, sem intermediário.
+      </p>
+
+      <div class="plans">
+        <article class="plan">
+          <h3>Visitante</h3>
+          <p class="plan__price">Grátis</p>
+          <ul>
+            <li>Galeria pública</li>
+            <li>Newsletter mensal</li>
+            <li>Bastidores esporádicos</li>
+          </ul>
+          <a class="btn btn--ghost btn--full" href="#contato">Entrar na lista</a>
+        </article>
+
+        <article class="plan plan--feature">
+          <span class="plan__badge">Mais assinado</span>
+          <h3>Íntimo</h3>
+          <p class="plan__price">R$ 39<span>/mês</span></p>
+          <ul>
+            <li>Sets completos em alta resolução</li>
+            <li>2 vídeos exclusivos por mês</li>
+            <li>Mensagens diretas comigo</li>
+            <li>Arquivo completo dos ensaios</li>
+          </ul>
+          <a class="btn btn--gold btn--full" href="#contato">Assinar agora</a>
+        </article>
+
+        <article class="plan">
+          <h3>Mecenas</h3>
+          <p class="plan__price">R$ 129<span>/mês</span></p>
+          <ul>
+            <li>Tudo do plano Íntimo</li>
+            <li>Ensaio privado sob encomenda</li>
+            <li>Vídeo-chamada mensal</li>
+            <li>Créditos nas publicações</li>
+          </ul>
+          <a class="btn btn--ghost btn--full" href="#contato">Falar comigo</a>
+        </article>
+      </div>
+
+      <p class="exclusivo__fine">
+        Plataforma para maiores de 18 anos. Assinatura recorrente, cancele quando quiser.
+        Todos os conteúdos são de pessoa adulta, produzidos por ela e com seu consentimento.
+      </p>
+    </div>
+  </section>
+
+  <!-- ===== DEPOIMENTOS ===== -->
+  <section class="section depo" aria-label="Depoimentos">
+    <div class="depo__track">
+      <blockquote class="wrap-reveal">
+        <p>“Ela dirige a própria imagem como poucas. Cada set tem intenção.”</p>
+        <cite>— Revista <em>Contraluz</em></cite>
+      </blockquote>
+      <blockquote class="wrap-reveal">
+        <p>“Um dos ensaios boudoir mais elegantes que já publiquei.”</p>
+        <cite>— Marco Vidal, fotógrafo</cite>
+      </blockquote>
+      <blockquote class="wrap-reveal">
+        <p>“Assino há dois anos: o conteúdo é bonito de verdade, não é só provocação.”</p>
+        <cite>— assinante do plano Íntimo</cite>
+      </blockquote>
+    </div>
+  </section>
+
+  <!-- ===== CONTATO ===== -->
+  <section class="section contato" id="contato">
+    <div class="contato__grid">
+      <div class="wrap-reveal">
+        <p class="eyebrow">Contato</p>
+        <h2 class="h2">Vamos criar<br />alguma coisa juntos.</h2>
+        <p class="contato__lead">
+          Para campanhas, editoriais, parcerias de marca ou acesso ao conteúdo exclusivo.
+          Respondo em até 48h.
+        </p>
+        <ul class="contato__links">
+          <li><span>E-mail</span><a href="mailto:contato@liviasampaio.com">contato@liviasampaio.com</a></li>
+          <li><span>Instagram</span><a href="#contato">@liviasampaio</a></li>
+          <li><span>Agência</span><a href="#contato">Norte Talents · Florianópolis</a></li>
+        </ul>
+        <p class="contato__note">🔞 Todo contato comercial é feito por maiores de 18 anos.</p>
+      </div>
+
+      <form class="form wrap-reveal" id="form" novalidate>
+        <label>
+          <span>Seu nome</span>
+          <input type="text" name="nome" placeholder="Como te chamo?" required />
+        </label>
+        <label>
+          <span>E-mail</span>
+          <input type="email" name="email" placeholder="voce@email.com" required />
+        </label>
+        <label>
+          <span>Assunto</span>
+          <select name="assunto">
+            <option>Campanha / editorial</option>
+            <option>Parceria de marca</option>
+            <option>Conteúdo exclusivo</option>
+            <option>Outro</option>
+          </select>
+        </label>
+        <label>
+          <span>Mensagem</span>
+          <textarea name="msg" rows="4" placeholder="Conte um pouco sobre o projeto…" required></textarea>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="maior" required />
+          <span>Confirmo que tenho 18 anos ou mais.</span>
+        </label>
+        <button class="btn btn--gold btn--full" type="submit">Enviar mensagem</button>
+        <p class="form__status" id="form-status" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer__top">
+    <p class="footer__brand">LÍVIA SAMPAIO</p>
+    <nav aria-label="Rodapé">
+      <a href="#sobre">Sobre</a>
+      <a href="#galeria">Galeria</a>
+      <a href="#exclusivo">Exclusivo</a>
+      <a href="#contato">Contato</a>
+    </nav>
+  </div>
+  <div class="footer__bottom">
+    <p>© <span id="year"></span> Lívia Sampaio. Personagem fictícia, adulta (27 anos), criada para fins artísticos.</p>
+    <p class="footer__badge">18+ · conteúdo adulto · consentido</p>
+  </div>
+</footer>
+
+<!-- ===== LIGHTBOX ===== -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Imagem ampliada" hidden>
+  <button class="lightbox__close" id="lb-close" aria-label="Fechar">&times;</button>
+  <button class="lightbox__nav lightbox__nav--prev" id="lb-prev" aria-label="Anterior">&#8249;</button>
+  <figure>
+    <img id="lb-img" src="" alt="" />
+    <figcaption id="lb-cap"></figcaption>
+  </figure>
+  <button class="lightbox__nav lightbox__nav--next" id="lb-next" aria-label="Próxima">&#8250;</button>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
